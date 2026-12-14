@@ -39,3 +39,11 @@ JSX telah diperiksa dengan transpiler TypeScript tanpa diagnostic sintaks. Build
 - Kategori Gojūon (46), Dakuon & Handakuon (25), dan Yōon (33) untuk masing-masing sistem tulisan.
 - Pencarian berdasarkan kana atau romaji, filter kategori, detail karakter, dan pelafalan melalui Japanese speech synthesis browser.
 - Progres hafalan tersimpan lokal di perangkat.
+
+
+## v2.3.1 — Kana database verification pass
+
+- Dependency versions are pinned instead of using `latest`, reducing unexpected version changes during installation.
+- Kana database contains 104 entries per script: 46 gojūon, 25 dakuon/handakuon, and 33 yōon.
+- Hiragana and Katakana are presented in separate tabs with category filters, search, pronunciation via browser Japanese speech synthesis, and local learned-state tracking.
+- Note: a production build could not be run in this environment because package registry access timed out. Run `npm install` and `npm run build` locally before deployment.
