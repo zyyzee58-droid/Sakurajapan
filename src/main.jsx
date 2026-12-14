@@ -309,7 +309,7 @@ const writingTargets = [
  {jp:'カ',reading:'ka',hint:'Baris K · Katakana'},
  {jp:'日',reading:'にち・ひ',hint:'Kanji · hari / matahari'}
 ]
-const kanaRows = {
+const kanaDatabaseRows = {
  hiragana:{
   gojuon:[['あ','い','う','え','お'],['か','き','く','け','こ'],['さ','し','す','せ','そ'],['た','ち','つ','て','と'],['な','に','ぬ','ね','の'],['は','ひ','ふ','へ','ほ'],['ま','み','む','め','も'],['や','','ゆ','','よ'],['ら','り','る','れ','ろ'],['わ','','','','を'],['ん','','','','']],
   dakuten:[['が','ぎ','ぐ','げ','ご'],['ざ','じ','ず','ぜ','ぞ'],['だ','ぢ','づ','で','ど'],['ば','び','ぶ','べ','ぼ'],['ぱ','ぴ','ぷ','ぺ','ぽ']],
@@ -329,7 +329,7 @@ const kanaRomaji={
 function KanaDatabase({onBack}){
  const [script,setScript]=useState('hiragana'),[filter,setFilter]=useState('all'),[query,setQuery]=useState(''),[selected,setSelected]=useState(null);
  const [learned,setLearned]=useState(()=>{try{const value=JSON.parse(localStorage.getItem('sj-kana-learned')||'[]');return Array.isArray(value)?value:[]}catch{return []}});
- const rows=kanaRows[script],labels={gojuon:'Gojūon (huruf dasar)',dakuten:'Dakuon & Handakuon',yoon:'Yōon (huruf gabungan)'};
+ const rows=kanaDatabaseRows[script],labels={gojuon:'Gojūon (huruf dasar)',dakuten:'Dakuon & Handakuon',yoon:'Yōon (huruf gabungan)'};
  const count=104, learnedCount=learned.filter(x=>x.startsWith(script+':')).length;
  const romaji=(ch)=>{const base=[...ch].map(c=>{const n=c.codePointAt(0);return n>=0x30a1&&n<=0x30f6?String.fromCodePoint(n-0x60):c}).join('');return kanaRomaji[base]||''};
  const speak=(ch)=>{if('speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(ch);u.lang='ja-JP';u.rate=.78;speechSynthesis.speak(u)}};
