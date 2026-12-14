@@ -25,3 +25,10 @@ Ini adalah fondasi rebuild yang memperbaiki urutan materi inti, kana, kosakata d
 
 ## Validasi
 JSX telah diperiksa dengan transpiler TypeScript tanpa diagnostic sintaks. Build Vite belum dapat dijalankan pada lingkungan pembuatan ini karena dependensi proyek (`vite`, React, dan paket lain) belum terpasang; jalankan `npm install` lalu `npm run build` di komputer lokal untuk verifikasi build final.
+
+
+## v2.2.0 — Latihan menulis dengan tangan
+- Mengganti input ketik pada halaman latihan menulis dengan kanvas gambar.
+- Mendukung sentuhan jari pada ponsel/tablet dan mouse pada desktop.
+- Menyediakan panduan karakter samar, garis bantu, hapus/ulangi, pergantian karakter, dan audio pengucapan.
+- Pemeriksaan otomatis bentuk tulisan belum tersedia; aplikasi tidak mengklaim dapat menilai akurasi goresan.
