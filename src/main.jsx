@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Home, BookOpen, Palette, ChevronRight, Flame, Check, Play, X, Smartphone, Globe, Leaf, Zap, Sparkles, RotateCcw, PenLine, Shuffle, Trophy, Target, BookMarked, Briefcase, Plane, MessageCircle, ClipboardCheck } from 'lucide-react'
 import './style.css'
@@ -98,7 +98,7 @@ function App(){
    {page==='lesson'&&<LessonPage item={(lessonData[active]||[])[quizIndex]} index={quizIndex} done={done.includes(`${active}-${quizIndex}`)} onBack={()=>setPage('module')} onDone={()=>markDone(`${active}-${quizIndex}`)}/>}
    {page==='practice'&&<section className="simple-panel"><h2>Ruang latihan</h2><p>Asah kemampuanmu melalui latihan singkat.</p><button className="start-wide" onClick={startQuiz}>Mulai kuis <ChevronRight/></button><button className="start-wide secondary" onClick={()=>setPage('writing')}>Latihan menulis</button><button className="start-wide secondary" onClick={()=>setPage('arrange')}>Susun kalimat</button></section>}
    {page==='quiz'&&<QuizPage index={quizIndex} score={score} chosen={chosen} finished={finished} onAnswer={answer} onNext={next} onRestart={startQuiz} onHome={()=>setPage('home')}/>}
-   {page==='writing'&&<section className="simple-panel"><h2>Latihan menulis</h2><div className="big-kana">あ</div><input value={writing} onChange={e=>setWriting(e.target.value)} placeholder="Ketik karakter あ"/><button className="start-wide" onClick={()=>setNotice(writing==='あ'?'Benar!':'Coba lagi.')}>Periksa jawaban</button></section>}
+   {page==='writing'&&<WritingPractice onBack={()=>setPage('module')} onComplete={(msg)=>{setNotice(msg);}} />}
    {page==='arrange'&&<section className="simple-panel"><h2>Susun kalimat</h2><p>“Saya adalah pelajar.”</p><div className="word-bank">{wordOrder.map((w,i)=><button key={i} onClick={()=>setWordOrder(a=>a.filter((_,j)=>j!==i))}>{w} ×</button>)}</div><div className="word-bank">{['わたしは','学生','です'].filter(w=>!wordOrder.includes(w)).map(w=><button key={w} onClick={()=>setWordOrder(a=>[...a,w])}>{w}</button>)}</div><button className="start-wide" onClick={()=>setNotice(wordOrder.join('')==='わたしは学生です'?'Benar!':'Urutkan kembali.')}>Periksa jawaban</button></section>}
    {page==='progress'&&<section className="simple-panel"><h2>Progres belajar</h2><div className="ring large-ring" style={{'--pct':`${progress}%`}}><b>{progress}%</b></div><p>{done.length} materi selesai dari {total} materi contoh yang tersedia.</p></section>}
   </main>
@@ -294,6 +294,53 @@ function ActivityPage({module,activityName,onBack,onDone,done}){
    </article>
   })}
   <p className="activity-note">Materi ini merupakan paket dasar pembelajaran. Untuk ujian resmi atau persyaratan kerja, cocokkan selalu dengan silabus dan informasi terbaru dari lembaga terkait.</p>
+ </section>
+}
+
+
+const writingTargets = [
+ {jp:'あ',reading:'a',hint:'Vokal a · Hiragana'},
+ {jp:'い',reading:'i',hint:'Vokal i · Hiragana'},
+ {jp:'う',reading:'u',hint:'Vokal u · Hiragana'},
+ {jp:'え',reading:'e',hint:'Vokal e · Hiragana'},
+ {jp:'お',reading:'o',hint:'Vokal o · Hiragana'},
+ {jp:'ア',reading:'a',hint:'Vokal a · Katakana'},
+ {jp:'カ',reading:'ka',hint:'Baris K · Katakana'},
+ {jp:'日',reading:'にち・ひ',hint:'Kanji · hari / matahari'}
+]
+function WritingPractice({onBack,onComplete}){
+ const canvasRef=useRef(null), drawing=useRef(false), hasInk=useRef(false)
+ const [targetIndex,setTargetIndex]=useState(0),[strokes,setStrokes]=useState(0),[feedback,setFeedback]=useState('')
+ const target=writingTargets[targetIndex]
+ const redrawGuide=()=>{
+   const canvas=canvasRef.current;if(!canvas)return
+   const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height
+   ctx.clearRect(0,0,w,h)
+   ctx.strokeStyle='rgba(142,112,91,.16)';ctx.lineWidth=2
+   ctx.beginPath();ctx.moveTo(w/2,18);ctx.lineTo(w/2,h-18);ctx.moveTo(18,h/2);ctx.lineTo(w-18,h/2);ctx.stroke()
+   ctx.setLineDash([7,7]);ctx.strokeStyle='rgba(142,112,91,.16)';ctx.beginPath();ctx.arc(w/2,h/2,Math.min(w,h)*.34,0,Math.PI*2);ctx.stroke();ctx.setLineDash([])
+   ctx.font='230px "Noto Sans JP", "Yu Gothic", sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='rgba(183,135,111,.22)';ctx.fillText(target.jp,w/2,h/2+8)
+ }
+ useEffect(()=>{redrawGuide();setStrokes(0);setFeedback('');hasInk.current=false},[targetIndex])
+ const point=e=>{const c=canvasRef.current,r=c.getBoundingClientRect();return {x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height}}
+ const start=e=>{e.preventDefault();const c=canvasRef.current;c.setPointerCapture?.(e.pointerId);const p=point(e);const ctx=c.getContext('2d');ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineWidth=13;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#714c3a';drawing.current=true;hasInk.current=true;setStrokes(n=>n+1)}
+ const move=e=>{if(!drawing.current)return;const p=point(e),ctx=canvasRef.current.getContext('2d');ctx.lineTo(p.x,p.y);ctx.stroke()}
+ const end=()=>{drawing.current=false}
+ const clear=()=>{redrawGuide();setStrokes(0);setFeedback('');hasInk.current=false}
+ const check=()=>{if(!hasInk.current){setFeedback('Mulai dengan menggambar karakter pada area latihan.');return}setFeedback('Latihan tersimpan. Bandingkan bentuk tulisanmu dengan panduan, lalu ulangi sampai bentuk dan urutan goresannya benar. Pemeriksaan bentuk otomatis belum diaktifkan.');}
+ const speak=()=>{if(!('speechSynthesis'in window)){setFeedback('Audio Jepang tidak tersedia di browser ini.');return}window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(target.jp);u.lang='ja-JP';u.rate=.78;window.speechSynthesis.speak(u)}
+ return <section className="simple-panel handwriting-panel">
+  <button className="back" onClick={onBack}>← Kembali ke materi</button>
+  <small>LATIHAN MENULIS · TULIS DENGAN JARI ATAU MOUSE</small>
+  <h2>Latihan menulis karakter</h2>
+  <p>Ikuti bentuk samar sebagai panduan. Gunakan jari pada layar sentuh atau mouse pada komputer.</p>
+  <div className="writing-target-row"><button onClick={()=>setTargetIndex(i=>(i+writingTargets.length-1)%writingTargets.length)}>‹</button><div><b>{target.jp}</b><span>{target.reading} · {target.hint}</span></div><button onClick={()=>setTargetIndex(i=>(i+1)%writingTargets.length)}>›</button></div>
+  <canvas ref={canvasRef} className="writing-canvas" width="520" height="520" onPointerDown={start} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onPointerLeave={end} aria-label="Area untuk menulis karakter Jepang"/>
+  <div className="writing-actions"><button className="start-wide secondary" onClick={clear}>Hapus & ulangi</button><button className="start-wide secondary" onClick={speak}>🔊 Dengarkan</button></div>
+  <p className="writing-hint">Goresan dibuat dengan tangan. Perhatikan proporsi dan urutan goresan pada panduan materi.</p>
+  <button className="start-wide" onClick={check}>Periksa latihan</button>
+  {feedback&&<p className="writing-feedback">{feedback}</p>}
+  <button className="start-wide secondary" onClick={()=>setTargetIndex(i=>(i+1)%writingTargets.length)}>Karakter berikutnya →</button>
  </section>
 }
 
