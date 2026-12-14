@@ -1,25 +1,24 @@
-# Sakurajapan
+# Sakurajapan v1.2.0
 
-Japanese learning PWA built with React + Vite.
+PWA pembelajaran bahasa Jepang berbasis React + Vite.
 
-## Run locally
+## Perubahan v1.2.0
+- Memperbaiki posisi logo pada layar pengaturan awal agar tidak terpotong/tertindih.
+- Menambahkan logo timbul dengan efek bevel dan bayangan berlapis.
+- Memperhalus kartu, tombol, ikon, dan panel dengan kedalaman 3D yang lebih natural.
+- Memperkaya latar gradasi musim gugur dan efek cahaya.
+- Memperbaiki jarak dan responsivitas panel pengaturan pada layar kecil.
+- Mengganti metadata dan judul browser menjadi Sakurajapan.
+
+## Menjalankan lokal
 ```bash
 npm install
 npm run dev
 ```
 
-## Production build
+## Build produksi
 ```bash
 npm run build
 ```
-Vercel settings: Framework **Vite**, Build Command `npm run build`, Output Directory `dist`.
 
-## Included in this revision
-- Sakura / Musim Gugur visual themes.
-- First-use setup screen with install/browser choice and display quality.
-- Responsive autumn-inspired learning dashboard and 10 learning paths.
-- Lesson examples, quiz, writing and sentence-order exercises.
-- Local progress saved in browser storage.
-- PWA manifest.
-
-Note: Lesson entries are starter examples, not a complete textbook or official JLPT/JFT/SSW curriculum. Offline caching/service worker and full lesson content should be expanded in subsequent revisions.
+Deploy ke Vercel melalui repository GitHub seperti sebelumnya.
