@@ -31,11 +31,49 @@ const questions=[{q:'Apa bunyi karakter 「あ」?',opts:['a','i','u','e'],a:'a'
 function App(){
  const [page,setPage]=useState('home'),[active,setActive]=useState('kana'),[theme,setTheme]=useState(localStorage.getItem('sj-theme')||'autumn'),[quality,setQuality]=useState(localStorage.getItem('sj-quality')||'medium')
  const [setup,setSetup]=useState(()=>!localStorage.getItem('sj-setup')),[setupMode,setSetupMode]=useState('install'),[showTheme,setShowTheme]=useState(false)
+ const [soundEnabled,setSoundEnabled]=useState(()=>localStorage.getItem('sj-sound-enabled')!=='false')
+ const [soundVolume,setSoundVolume]=useState(()=>Number(localStorage.getItem('sj-sound-volume')??35))
  const [done,setDone]=useState(()=>JSON.parse(localStorage.getItem('sj-done')||'[]')),[notice,setNotice]=useState('')
  const [quizIndex,setQuizIndex]=useState(0),[score,setScore]=useState(0),[chosen,setChosen]=useState(''),[finished,setFinished]=useState(false),[writing,setWriting]=useState(''),[wordOrder,setWordOrder]=useState([])
  useEffect(()=>localStorage.setItem('sj-done',JSON.stringify(done)),[done])
  useEffect(()=>{localStorage.setItem('sj-theme',theme);document.documentElement.dataset.theme=theme},[theme])
  useEffect(()=>localStorage.setItem('sj-quality',quality),[quality])
+ useEffect(()=>{localStorage.setItem('sj-sound-enabled',String(soundEnabled))},[soundEnabled])
+ useEffect(()=>{localStorage.setItem('sj-sound-volume',String(soundVolume))},[soundVolume])
+ // Procedural glass-chime UI sounds: generated locally with Web Audio; no external audio files.
+ useEffect(()=>{
+   let audioContext
+   const playClick=()=>{
+     if(!soundEnabled || soundVolume<=0) return
+     try{
+       const AudioCtx=window.AudioContext||window.webkitAudioContext
+       if(!AudioCtx) return
+       audioContext ||= new AudioCtx()
+       if(audioContext.state==='suspended') audioContext.resume()
+       const now=audioContext.currentTime
+       const master=audioContext.createGain()
+       master.gain.setValueAtTime(0.0001,now)
+       master.gain.exponentialRampToValueAtTime(Math.max(.0001,(soundVolume/100)*.045),now+.012)
+       master.gain.exponentialRampToValueAtTime(.0001,now+.24)
+       master.connect(audioContext.destination)
+       ;[880,1320].forEach((freq,i)=>{
+         const osc=audioContext.createOscillator(), gain=audioContext.createGain()
+         osc.type='sine';osc.frequency.setValueAtTime(freq,now+i*.035)
+         gain.gain.setValueAtTime(.0001,now)
+         gain.gain.exponentialRampToValueAtTime(i===0?.8:.36,now+.012+i*.035)
+         gain.gain.exponentialRampToValueAtTime(.0001,now+.19+i*.035)
+         osc.connect(gain);gain.connect(master);osc.start(now+i*.035);osc.stop(now+.22+i*.035)
+       })
+     }catch(e){/* Audio is optional; the app remains usable if unavailable. */}
+   }
+   const handleClick=e=>{
+     const button=e.target.closest('button,[role="button"]')
+     if(!button || button.disabled || button.dataset.silent==='true') return
+     playClick()
+   }
+   document.addEventListener('click',handleClick,true)
+   return ()=>{document.removeEventListener('click',handleClick,true);if(audioContext)audioContext.close()}
+ },[soundEnabled,soundVolume])
  const total=modules.reduce((n,m)=>n+(lessonData[m.id]?.length||0),0),progress=Math.round(done.length/total*100)
  const openModule=id=>{setActive(id);setPage('module')}
  const markDone=(key)=>{setDone(old=>old.includes(key)?old:[...old,key]);setNotice('Materi ditandai selesai!');setTimeout(()=>setNotice(''),2000)}
@@ -45,7 +83,7 @@ function App(){
  const current=modules.find(m=>m.id===active)
  return <div className={`app ${quality==='low'?'low-motion':''}`}>
   <div className="falling-leaves" aria-hidden="true">{Array.from({length:quality==='low'?0:16},(_,i)=><i key={i} style={{'--i':i}}>🍁</i>)}</div>
-  <header className="brand-top"><div className="mini-brand"><span>桜</span><b>Sakurajapan</b><small>日本語 · Belajar bahasa Jepang</small></div><button className="top-theme" onClick={()=>setShowTheme(true)}>✿ Tema</button></header>
+  <header className="brand-top"><div className="mini-brand"><span>桜</span><b>Sakurajapan</b><small>日本語 · Belajar bahasa Jepang</small></div><div className="top-actions"><button className="top-sound" aria-label="Pengaturan suara" onClick={()=>setShowTheme(true)}>{soundEnabled?"♫":"♪"} Suara</button><button className="top-theme" onClick={()=>setShowTheme(true)}>✿ Tema</button></div></header>
   <main className="frame">
    {page==='home'&&<><section className="welcome glass"><div className="tiny-label">✿ BELAJAR MANDIRI</div><h1>Sakurajapan</h1><p>Belajar bahasa Jepang, selangkah demi selangkah.</p><div className="quick-tags">{['Hiragana','Kotoba','Bunpou','Kanji','Kaiwa','Ulangan','JFT-Basic'].map(x=><span key={x}>✿ {x}</span>)}</div></section>
     <section className="continue-grid"><div className="continue-card glass"><small>Lanjutkan belajar · Bab 1</small><div className="action-row"><button onClick={()=>openModule('kana')}><BookOpen/> Belajar</button><button onClick={startQuiz}><PenLine/> Kuis</button></div><button className="start-row" onClick={()=>openModule('kana')}>Mulai belajar <ChevronRight/></button></div><div className="progress-card glass"><div className="ring" style={{'--pct':`${progress}%`}}><b>{progress}%</b></div><div className="progress-lines"><p>Kata dihafal <b>{done.length} / {total}</b></p><p>Bab selesai <b>{done.length} / {total}</b></p><p>Bab tersedia <b>{total}</b></p></div></div></section>
@@ -60,7 +98,12 @@ function App(){
    {page==='progress'&&<section className="simple-panel"><h2>Progres belajar</h2><div className="ring large-ring" style={{'--pct':`${progress}%`}}><b>{progress}%</b></div><p>{done.length} materi selesai dari {total} materi contoh yang tersedia.</p></section>}
   </main>
   <nav className="bottom-nav"><button className={page==='home'?'selected':''} onClick={()=>setPage('home')}><Home/><span>Beranda</span></button><button className={['module','lesson'].includes(page)?'selected':''} onClick={()=>setPage('module')}><BookOpen/><span>Bab</span></button><button onClick={()=>setShowTheme(true)}><Palette/><span>Tema</span></button></nav>
-  {showTheme&&<div className="modal-backdrop" onClick={()=>setShowTheme(false)}><section className="theme-modal" onClick={e=>e.stopPropagation()}><button className="modal-close" onClick={()=>setShowTheme(false)}><X/></button><h3>Pilih tema</h3><div className="theme-options"><button className={theme==='sakura'?'chosen':''} onClick={()=>setTheme('sakura')}><b>桜</b><span>Sakura</span></button><button className={theme==='autumn'?'chosen':''} onClick={()=>setTheme('autumn')}><b>葉</b><span>Musim Gugur</span></button></div><div className="quality-title">Kualitas tampilan</div><div className="quality-options">{[['low','Rendah'],['medium','Sedang'],['high','Maksimal']].map(([v,l])=><button className={quality===v?'chosen':''} key={v} onClick={()=>setQuality(v)}>{l}</button>)}</div><p>Pengaturan visual dapat diubah kapan saja.</p></section></div>}
+  {showTheme&&<div className="modal-backdrop" onClick={()=>setShowTheme(false)}><section className="theme-modal" onClick={e=>e.stopPropagation()}><button className="modal-close" onClick={()=>setShowTheme(false)}><X/></button><h3>Pilih tema</h3><div className="theme-options"><button className={theme==='sakura'?'chosen':''} onClick={()=>setTheme('sakura')}><b>桜</b><span>Sakura</span></button><button className={theme==='autumn'?'chosen':''} onClick={()=>setTheme('autumn')}><b>葉</b><span>Musim Gugur</span></button></div><div className="sound-settings">
+ <div className="sound-heading"><b>♫ Efek suara</b><button className={`sound-toggle ${soundEnabled?'on':''}`} onClick={()=>setSoundEnabled(v=>!v)}>{soundEnabled?'Aktif':'Mati'}</button></div>
+ <label htmlFor="sound-volume">Volume <b>{soundVolume}%</b></label>
+ <input id="sound-volume" className="sound-range" type="range" min="0" max="100" step="5" value={soundVolume} onChange={e=>setSoundVolume(Number(e.target.value))}/>
+ <small>Suara klik lembut bergaya kristal. Suara dibuat langsung di perangkat dan tidak membutuhkan unduhan audio.</small>
+ </div><div className="quality-title">Kualitas tampilan</div><div className="quality-options">{[['low','Rendah'],['medium','Sedang'],['high','Maksimal']].map(([v,l])=><button className={quality===v?'chosen':''} key={v} onClick={()=>setQuality(v)}>{l}</button>)}</div><p>Pengaturan visual dapat diubah kapan saja.</p></section></div>}
   {setup&&<div className="setup-backdrop"><section className="setup-card"><div className="setup-logo"><span>桜</span><small>SAKURAJAPAN</small></div><h2>Selamat datang di Sakurajapan</h2><p>Atur pengalaman belajar yang nyaman untuk perangkatmu.</p><div className="setup-section"><b><i>1</i> Cara memakai</b><div className="setup-choice"><button className={setupMode==='install'?'chosen':''} onClick={()=>setSetupMode('install')}><Smartphone/><b>Pasang di beranda</b><small>Seperti aplikasi; layar penuh, bisa offline setelah dibuka.</small></button><button className={setupMode==='browser'?'chosen':''} onClick={()=>setSetupMode('browser')}><Globe/><b>Pakai di browser</b><small>Langsung belajar, tanpa memasang.</small></button></div><small>Boleh dilewati. Bisa dipasang nanti lewat menu browser.</small></div><div className="setup-section"><b><i>2</i> Kualitas tampilan</b><p>Kalau HP terasa berat atau patah-patah, pilih Rendah atau Sedang.</p><div className="quality-stack">{[['low','Rendah','Paling ringan. Tanpa animasi daun.'],['medium','Sedang','Seimbang. Animasi sederhana.'],['high','Maksimal','Semua animasi dan efek aktif.']].map(([v,l,d])=><button className={quality===v?'chosen':''} key={v} onClick={()=>setQuality(v)}><span>{v==='low'?<Leaf/>:v==='medium'?<Zap/>:<Sparkles/>}</span><b>{l}<small>{d}</small></b></button>)}</div></div><button className="finish-setup" onClick={()=>{localStorage.setItem('sj-setup','1');setSetup(false)}}>Mulai belajar <ChevronRight/></button></section></div>}
   {notice&&<div className="toast"><Check size={15}/>{notice}<button onClick={()=>setNotice('')}>×</button></div>}
  </div>
