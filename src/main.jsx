@@ -93,7 +93,8 @@ function App(){
     </section>
    </>}
    {page==='chapters'&&<ChapterPage modules={modules} done={done} studyContent={studyContent} onOpen={openModule} progress={progress}/> }
-   {page==='module'&&<ModuleDetail active={current} done={done} progress={progress} onBack={()=>setPage('chapters')} onLesson={()=>{setActivityName('Jalur Belajar');setPage('activity')}} onQuiz={startQuiz} onWriting={()=>setPage('writing')} onArrange={()=>setPage('arrange')} onActivity={name=>{setActivityName(name);setPage('activity')}} onProgress={()=>setPage('progress')} onNotice={setNotice} />}
+   {page==='database'&&<KanaDatabase onBack={()=>setPage('module')} /> }
+   {page==='module'&&<ModuleDetail active={current} done={done} progress={progress} onDatabase={()=>setPage('database')} onBack={()=>setPage('chapters')} onLesson={()=>{setActivityName('Jalur Belajar');setPage('activity')}} onQuiz={startQuiz} onWriting={()=>setPage('writing')} onArrange={()=>setPage('arrange')} onActivity={name=>{setActivityName(name);setPage('activity')}} onProgress={()=>setPage('progress')} onNotice={setNotice} />}
    {page==='activity'&&<ActivityPage module={current} activityName={activityName} onBack={()=>setPage('module')} onDone={key=>markDone(`${active}-${key}`)} done={done}/> }
    {page==='lesson'&&<LessonPage item={(lessonData[active]||[])[quizIndex]} index={quizIndex} done={done.includes(`${active}-${quizIndex}`)} onBack={()=>setPage('module')} onDone={()=>markDone(`${active}-${quizIndex}`)}/>}
    {page==='practice'&&<section className="simple-panel"><h2>Ruang latihan</h2><p>Asah kemampuanmu melalui latihan singkat.</p><button className="start-wide" onClick={startQuiz}>Mulai kuis <ChevronRight/></button><button className="start-wide secondary" onClick={()=>setPage('writing')}>Latihan menulis</button><button className="start-wide secondary" onClick={()=>setPage('arrange')}>Susun kalimat</button></section>}
@@ -142,12 +143,12 @@ function ChapterPage({modules,done,studyContent,onOpen,progress}){
  </section>
 }
 
-function ModuleDetail({active,done,progress,onBack,onLesson,onQuiz,onWriting,onArrange,onActivity,onProgress,onNotice}){
+function ModuleDetail({active,done,progress,onDatabase,onBack,onLesson,onQuiz,onWriting,onArrange,onActivity,onProgress,onNotice}){
  const d=moduleDetails[active?.id]||moduleDetails.kana
  const completed=done.filter(x=>x.startsWith((active?.id||'kana')+'-')).length
  const count=studyContent[active?.id]?.length||0
  const pct=count?Math.round(completed/count*100):0
- const cards=(items,kind)=><div className="detail-card-grid">{items.map((item,i)=><button className="detail-action-card" key={item[0]} onClick={()=>{if(item[0].toLowerCase().includes('tulis')||item[0].toLowerCase().includes('goresan'))onWriting();else if(item[0].toLowerCase().includes('susun'))onArrange();else onActivity(item[0])}}><span className="detail-symbol">{item[3]}</span><b>{item[0]}</b><small>{item[1]}</small><em>{item[2]}</em></button>)}</div>
+ const cards=(items,kind)=><div className="detail-card-grid">{items.map((item,i)=><button className="detail-action-card" key={item[0]} onClick={()=>{if(item[0].toLowerCase()==='database')onDatabase();else if(item[0].toLowerCase().includes('tulis')||item[0].toLowerCase().includes('goresan'))onWriting();else if(item[0].toLowerCase().includes('susun'))onArrange();else onActivity(item[0])}}><span className="detail-symbol">{item[3]}</span><b>{item[0]}</b><small>{item[1]}</small><em>{item[2]}</em></button>)}</div>
  return <div className="module-detail"><section className="detail-hero"><div className="detail-hero-top"><button onClick={onBack}>‹ Kembali</button><span>✿ Dihafal: {completed}/{count||d.count}</span></div><h1>{active?.title||'Materi'}</h1><p>{d.desc}</p><div className="detail-chips">{d.chips.map(x=><span key={x}>{x}</span>)}</div></section>
  <div className="detail-stats"><div><b>{completed}</b><small>{d.stats[0]}</small></div><div><b>{completed*10}</b><small>{d.stats[1]}</small></div><div><b>{completed?2:1}</b><small>{d.stats[2]}</small></div></div>
  <button className="detail-start" onClick={onLesson}><span>▶</span><b>Mulai Belajar<small>Jalur belajar · langkah demi langkah</small></b></button>
@@ -308,6 +309,37 @@ const writingTargets = [
  {jp:'カ',reading:'ka',hint:'Baris K · Katakana'},
  {jp:'日',reading:'にち・ひ',hint:'Kanji · hari / matahari'}
 ]
+const kanaRows = {
+ hiragana:{
+  gojuon:[['あ','い','う','え','お'],['か','き','く','け','こ'],['さ','し','す','せ','そ'],['た','ち','つ','て','と'],['な','に','ぬ','ね','の'],['は','ひ','ふ','へ','ほ'],['ま','み','む','め','も'],['や','','ゆ','','よ'],['ら','り','る','れ','ろ'],['わ','','','','を'],['ん','','','','']],
+  dakuten:[['が','ぎ','ぐ','げ','ご'],['ざ','じ','ず','ぜ','ぞ'],['だ','ぢ','づ','で','ど'],['ば','び','ぶ','べ','ぼ'],['ぱ','ぴ','ぷ','ぺ','ぽ']],
+  yoon:[['きゃ','きゅ','きょ'],['しゃ','しゅ','しょ'],['ちゃ','ちゅ','ちょ'],['にゃ','にゅ','にょ'],['ひゃ','ひゅ','ひょ'],['みゃ','みゅ','みょ'],['りゃ','りゅ','りょ'],['ぎゃ','ぎゅ','ぎょ'],['じゃ','じゅ','じょ'],['びゃ','びゅ','びょ'],['ぴゃ','ぴゅ','ぴょ']]
+ },
+ katakana:{
+  gojuon:[['ア','イ','ウ','エ','オ'],['カ','キ','ク','ケ','コ'],['サ','シ','ス','セ','ソ'],['タ','チ','ツ','テ','ト'],['ナ','ニ','ヌ','ネ','ノ'],['ハ','ヒ','フ','ヘ','ホ'],['マ','ミ','ム','メ','モ'],['ヤ','','ユ','','ヨ'],['ラ','リ','ル','レ','ロ'],['ワ','','','','ヲ'],['ン','','','','']],
+  dakuten:[['ガ','ギ','グ','ゲ','ゴ'],['ザ','ジ','ズ','ゼ','ゾ'],['ダ','ヂ','ヅ','デ','ド'],['バ','ビ','ブ','ベ','ボ'],['パ','ピ','プ','ペ','ポ']],
+  yoon:[['キャ','キュ','キョ'],['シャ','シュ','ショ'],['チャ','チュ','チョ'],['ニャ','ニュ','ニョ'],['ヒャ','ヒュ','ヒョ'],['ミャ','ミュ','ミョ'],['リャ','リュ','リョ'],['ギャ','ギュ','ギョ'],['ジャ','ジュ','ジョ'],['ビャ','ビュ','ビョ'],['ピャ','ピュ','ピョ']]
+ }
+};
+const kanaRomaji={
+ 'あ':'a','い':'i','う':'u','え':'e','お':'o','か':'ka','き':'ki','く':'ku','け':'ke','こ':'ko','さ':'sa','し':'shi','す':'su','せ':'se','そ':'so','た':'ta','ち':'chi','つ':'tsu','て':'te','と':'to','な':'na','に':'ni','ぬ':'nu','ね':'ne','の':'no','は':'ha','ひ':'hi','ふ':'fu','へ':'he','ほ':'ho','ま':'ma','み':'mi','む':'mu','め':'me','も':'mo','や':'ya','ゆ':'yu','よ':'yo','ら':'ra','り':'ri','る':'ru','れ':'re','ろ':'ro','わ':'wa','を':'wo','ん':'n',
+ 'が':'ga','ぎ':'gi','ぐ':'gu','げ':'ge','ご':'go','ざ':'za','じ':'ji','ず':'zu','ぜ':'ze','ぞ':'zo','だ':'da','ぢ':'ji','づ':'zu','で':'de','ど':'do','ば':'ba','び':'bi','ぶ':'bu','べ':'be','ぼ':'bo','ぱ':'pa','ぴ':'pi','ぷ':'pu','ぺ':'pe','ぽ':'po',
+ 'きゃ':'kya','きゅ':'kyu','きょ':'kyo','しゃ':'sha','しゅ':'shu','しょ':'sho','ちゃ':'cha','ちゅ':'chu','ちょ':'cho','にゃ':'nya','にゅ':'nyu','にょ':'nyo','ひゃ':'hya','ひゅ':'hyu','ひょ':'hyo','みゃ':'mya','みゅ':'myu','みょ':'myo','りゃ':'rya','りゅ':'ryu','りょ':'ryo','ぎゃ':'gya','ぎゅ':'gyu','ぎょ':'gyo','じゃ':'ja','じゅ':'ju','じょ':'jo','びゃ':'bya','びゅ':'byu','びょ':'byo','ぴゃ':'pya','ぴゅ':'pyu','ぴょ':'pyo'
+};
+function KanaDatabase({onBack}){
+ const [script,setScript]=useState('hiragana'),[filter,setFilter]=useState('all'),[query,setQuery]=useState(''),[selected,setSelected]=useState(null);
+ const [learned,setLearned]=useState(()=>JSON.parse(localStorage.getItem('sj-kana-learned')||'[]'));
+ const rows=kanaRows[script],labels={gojuon:'Gojūon (huruf dasar)',dakuten:'Dakuon & Handakuon',yoon:'Yōon (huruf gabungan)'};
+ const count=104, learnedCount=learned.filter(x=>x.startsWith(script+':')).length;
+ const romaji=(ch)=>{const base=[...ch].map(c=>{const n=c.codePointAt(0);return n>=0x30a1&&n<=0x30f6?String.fromCodePoint(n-0x60):c}).join('');return kanaRomaji[base]||''};
+ const speak=(ch)=>{if('speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(ch);u.lang='ja-JP';u.rate=.78;speechSynthesis.speak(u)}};
+ const toggleLearned=(ch)=>{const key=script+':'+ch;setLearned(old=>{const next=old.includes(key)?old.filter(x=>x!==key):[...old,key];localStorage.setItem('sj-kana-learned',JSON.stringify(next));return next})};
+ const groups=filter==='all'?['gojuon','dakuten','yoon']:[filter];
+ const matches=(ch)=>!query||ch.includes(query)||romaji(ch).toLowerCase().includes(query.toLowerCase());
+ const renderGroup=(group)=>{const data=rows[group];const flat=data.flat().filter(Boolean).filter(matches);if(!flat.length)return null;return <section className="kana-group" key={group}><header><b>{labels[group]}</b><span>{data.flat().filter(Boolean).length} huruf</span></header><div className={`kana-grid ${group==='yoon'?'yoon-grid':''}`}>{flat.map(ch=><button key={ch} className={`kana-tile ${learned.includes(script+':'+ch)?'is-learned':''}`} onClick={()=>setSelected(ch)}><b>{ch}</b><small>{romaji(ch).toUpperCase()}</small></button>)}</div></section>};
+ return <section className="kana-database"><header className="kana-top"><button onClick={onBack}>‹ Kembali</button><div><b>Database Huruf</b><small>Hiragana & Katakana · Semua huruf · suara · detail</small></div></header><div className="kana-content"><div className="kana-toolbar"><div className="kana-script"><button className={script==='hiragana'?'active':''} onClick={()=>{setScript('hiragana');setSelected(null)}}>Hiragana (ひらがな)</button><button className={script==='katakana'?'active':''} onClick={()=>{setScript('katakana');setSelected(null)}}>Katakana (カタカナ)</button></div><div className="kana-filters">{[['all','Semua'],['gojuon','Gojūon'],['dakuten','Dakuon'],['yoon','Yōon']].map(([v,l])=><button key={v} className={filter===v?'active':''} onClick={()=>setFilter(v)}>{l}</button>)}</div><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="⌕ Cari Romaji / Kana..." /></div><div className="kana-progress"><div><b>{learnedCount} dari {count} huruf hafal</b><span>{Math.round(learnedCount/count*100)}%</span></div><i><em style={{width:`${learnedCount/count*100}%`}}/></i></div>{groups.map(renderGroup)}</div>{selected&&<div className="kana-modal-back" onClick={()=>setSelected(null)}><section className="kana-modal" onClick={e=>e.stopPropagation()}><button className="kana-modal-close" onClick={()=>setSelected(null)}>×</button><div className="kana-large-char">{selected}</div><h2>{romaji(selected).toUpperCase()}</h2><p>{script==='hiragana'?'Hiragana':'Katakana'} · {selected.length>1?'Yōon':'Kana'}</p><div className="kana-modal-actions"><button onClick={()=>speak(selected)}>♫ Dengarkan</button><button onClick={()=>toggleLearned(selected)}>{learned.includes(script+':'+selected)?'✓ Sudah hafal':'Tandai hafal'}</button></div><small>Pelafalan menggunakan suara Jepang yang tersedia di perangkat/browser.</small></section></div>}</section>
+}
+
 function WritingPractice({onBack,onComplete}){
  const canvasRef=useRef(null), drawing=useRef(false), hasInk=useRef(false)
  const [targetIndex,setTargetIndex]=useState(0),[strokes,setStrokes]=useState(0),[feedback,setFeedback]=useState('')
