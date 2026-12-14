@@ -34,7 +34,7 @@ function App(){
  const [soundEnabled,setSoundEnabled]=useState(()=>localStorage.getItem('sj-sound-enabled')!=='false')
  const [soundVolume,setSoundVolume]=useState(()=>Number(localStorage.getItem('sj-sound-volume')??35))
  const [done,setDone]=useState(()=>JSON.parse(localStorage.getItem('sj-done')||'[]')),[notice,setNotice]=useState('')
- const [quizIndex,setQuizIndex]=useState(0),[score,setScore]=useState(0),[chosen,setChosen]=useState(''),[finished,setFinished]=useState(false),[writing,setWriting]=useState(''),[wordOrder,setWordOrder]=useState([])
+ const [quizIndex,setQuizIndex]=useState(0),[score,setScore]=useState(0),[chosen,setChosen]=useState(''),[finished,setFinished]=useState(false),[writing,setWriting]=useState(''),[wordOrder,setWordOrder]=useState([]),[activityName,setActivityName]=useState('Database')
  useEffect(()=>localStorage.setItem('sj-done',JSON.stringify(done)),[done])
  useEffect(()=>{localStorage.setItem('sj-theme',theme);document.documentElement.dataset.theme=theme},[theme])
  useEffect(()=>localStorage.setItem('sj-quality',quality),[quality])
@@ -74,7 +74,7 @@ function App(){
    document.addEventListener('click',handleClick,true)
    return ()=>{document.removeEventListener('click',handleClick,true);if(audioContext)audioContext.close()}
  },[soundEnabled,soundVolume])
- const total=modules.reduce((n,m)=>n+(lessonData[m.id]?.length||0),0),progress=Math.round(done.length/total*100)
+ const total=modules.reduce((n,m)=>n+(studyContent[m.id]?.length||0),0),progress=Math.round(done.length/total*100)
  const openModule=id=>{setActive(id);setPage('module')}
  const markDone=(key)=>{setDone(old=>old.includes(key)?old:[...old,key]);setNotice('Materi ditandai selesai!');setTimeout(()=>setNotice(''),2000)}
  const startQuiz=()=>{setQuizIndex(0);setScore(0);setChosen('');setFinished(false);setPage('quiz')}
@@ -89,7 +89,8 @@ function App(){
     <section className="continue-grid"><div className="continue-card glass"><small>Lanjutkan belajar · Bab 1</small><div className="action-row"><button onClick={()=>openModule('kana')}><BookOpen/> Belajar</button><button onClick={startQuiz}><PenLine/> Kuis</button></div><button className="start-row" onClick={()=>openModule('kana')}>Mulai belajar <ChevronRight/></button></div><div className="progress-card glass"><div className="ring" style={{'--pct':`${progress}%`}}><b>{progress}%</b></div><div className="progress-lines"><p>Kata dihafal <b>{done.length} / {total}</b></p><p>Bab selesai <b>{done.length} / {total}</b></p><p>Bab tersedia <b>{total}</b></p></div></div></section>
     <div className="section-title"><span>PILIH PEMBELAJARAN</span><small>10 langkah belajar</small></div><section className="module-grid">{modules.map(m=><ModuleCard key={m.id} m={m} done={done.filter(x=>x.startsWith(m.id+'-')).length} onClick={()=>openModule(m.id)}/>)}</section>
    </>}
-   {page==='module'&&<ModuleDetail active={current} done={done} progress={progress} onBack={()=>setPage('home')} onLesson={()=>{setQuizIndex(0);setPage('lesson')}} onQuiz={startQuiz} onWriting={()=>setPage('writing')} onArrange={()=>setPage('arrange')} onNotice={setNotice} />}
+   {page==='module'&&<ModuleDetail active={current} done={done} progress={progress} onBack={()=>setPage('home')} onLesson={()=>{setActivityName('Jalur Belajar');setPage('activity')}} onQuiz={startQuiz} onWriting={()=>setPage('writing')} onArrange={()=>setPage('arrange')} onActivity={name=>{setActivityName(name);setPage('activity')}} onProgress={()=>setPage('progress')} onNotice={setNotice} />}
+   {page==='activity'&&<ActivityPage module={current} activityName={activityName} onBack={()=>setPage('module')} onDone={key=>markDone(`${active}-${key}`)} done={done}/> }
    {page==='lesson'&&<LessonPage item={(lessonData[active]||[])[quizIndex]} index={quizIndex} done={done.includes(`${active}-${quizIndex}`)} onBack={()=>setPage('module')} onDone={()=>markDone(`${active}-${quizIndex}`)}/>}
    {page==='practice'&&<section className="simple-panel"><h2>Ruang latihan</h2><p>Asah kemampuanmu melalui latihan singkat.</p><button className="start-wide" onClick={startQuiz}>Mulai kuis <ChevronRight/></button><button className="start-wide secondary" onClick={()=>setPage('writing')}>Latihan menulis</button><button className="start-wide secondary" onClick={()=>setPage('arrange')}>Susun kalimat</button></section>}
    {page==='quiz'&&<QuizPage index={quizIndex} score={score} chosen={chosen} finished={finished} onAnswer={answer} onNext={next} onRestart={startQuiz} onHome={()=>setPage('home')}/>}
@@ -120,24 +121,162 @@ const moduleDetails={
  mensetsu:{count:'50',unit:'materi',desc:'Siapkan wawancara kerja Jepang, perkenalan diri, CV, dan jawaban untuk pertanyaan umum.',chips:['💼 Wawancara','📄 CV','🗣️ Jawaban','🎯 Simulasi'],stats:['Jawaban dilatih','Total XP','Hari berturut'],learn:[['Pertanyaan Umum','Pertanyaan yang sering muncul','50 materi','問'],['Jiko Shoukai','Susun perkenalan diri','Mulai','自己'],['CV Jepang','Panduan rirekisho dan shokumukeirekisho','Pelajari','履'],['Etika Wawancara','Salam, sikap, dan tata krama','Baca','礼']],practice:[['Simulasi Interview','Latihan tanya jawab','Mulai','🎤'],['Latihan Jawaban','Susun jawaban yang jelas','Mulai','答'],['Pelafalan','Latihan berbicara dengan jelas','Latihan','声'],['Checklist Persiapan','Periksa kesiapan wawancara','Buka','✓']]},
  japan:{count:'33',unit:'panduan',desc:'Kenali tahapan persiapan ke Jepang, dokumen, biaya, perjalanan, dan hal yang perlu disiapkan.',chips:['🛂 Dokumen','💴 Dana','🧳 Perjalanan','✈️ Bandara'],stats:['Panduan dibaca','Total XP','Hari berturut'],learn:[['Dokumen','Daftar dokumen dan persyaratan','Buka panduan','書'],['Alur Keberangkatan','Tahapan persiapan hingga berangkat','Lihat alur','道'],['Persiapan Dana','Rencana biaya dan anggaran','Buka','円'],['Barang Bawaan','Daftar barang penting','Lihat daftar','荷']],practice:[['Checklist Pribadi','Tandai persiapan yang selesai','Mulai','✓'],['Kuis Persiapan','Uji pemahaman panduan','Mulai kuis','問'],['Simulasi Bandara','Kenali proses perjalanan','Mulai','✈'],['Catatan Pribadi','Simpan hal yang perlu diingat','Buka','記']]}
 }
-function ModuleDetail({active,done,progress,onBack,onLesson,onQuiz,onWriting,onArrange,onNotice}){
+function ModuleDetail({active,done,progress,onBack,onLesson,onQuiz,onWriting,onArrange,onActivity,onProgress,onNotice}){
  const d=moduleDetails[active?.id]||moduleDetails.kana
  const completed=done.filter(x=>x.startsWith((active?.id||'kana')+'-')).length
- const count=lessonData[active?.id]?.length||0
+ const count=studyContent[active?.id]?.length||0
  const pct=count?Math.round(completed/count*100):0
- const cards=(items,kind)=><div className="detail-card-grid">{items.map((item,i)=><button className="detail-action-card" key={item[0]} onClick={()=>{if(kind==='learn'&&i===0)onLesson();else if(item[0].toLowerCase().includes('tulis')||item[0].toLowerCase().includes('goresan'))onWriting();else if(item[0].toLowerCase().includes('susun'))onArrange();else if(kind==='practice'||item[0].toLowerCase().includes('kuis'))onQuiz();else onNotice(`${item[0]} akan dibuka pada materi berikutnya.`)}}><span className="detail-symbol">{item[3]}</span><b>{item[0]}</b><small>{item[1]}</small><em>{item[2]}</em></button>)}</div>
+ const cards=(items,kind)=><div className="detail-card-grid">{items.map((item,i)=><button className="detail-action-card" key={item[0]} onClick={()=>{if(item[0].toLowerCase().includes('tulis')||item[0].toLowerCase().includes('goresan'))onWriting();else if(item[0].toLowerCase().includes('susun'))onArrange();else onActivity(item[0])}}><span className="detail-symbol">{item[3]}</span><b>{item[0]}</b><small>{item[1]}</small><em>{item[2]}</em></button>)}</div>
  return <div className="module-detail"><section className="detail-hero"><div className="detail-hero-top"><button onClick={onBack}>‹ Kembali</button><span>✿ Dihafal: {completed}/{count||d.count}</span></div><h1>{active?.title||'Materi'}</h1><p>{d.desc}</p><div className="detail-chips">{d.chips.map(x=><span key={x}>{x}</span>)}</div></section>
  <div className="detail-stats"><div><b>{completed}</b><small>{d.stats[0]}</small></div><div><b>{completed*10}</b><small>{d.stats[1]}</small></div><div><b>{completed?2:1}</b><small>{d.stats[2]}</small></div></div>
  <button className="detail-start" onClick={onLesson}><span>▶</span><b>Mulai Belajar<small>Jalur belajar · langkah demi langkah</small></b></button>
  <section className="detail-progress"><h3>PROGRES MATERI</h3><div className="detail-progress-line"><b>{active?.title}</b><span>{completed} / {count||d.count}</span></div><div className="detail-track"><i style={{width:`${pct}%`}}/></div><div className="detail-progress-line"><b>Target pembelajaran</b><span>{pct}%</span></div><div className="detail-track"><i style={{width:`${pct}%`}}/></div></section>
  <section className="detail-section"><h3>BELAJAR</h3>{cards(d.learn,'learn')}</section>
  <section className="detail-section"><h3>LATIHAN & GAME</h3>{cards(d.practice,'practice')}<p className="detail-footnote">Latihan secara bertahap untuk memperkuat pemahaman dan ingatanmu.</p></section>
- <button className="detail-certificate" onClick={()=>onNotice('Selesaikan materi untuk melihat progres dan sertifikat.')}>📊 Progres & Sertifikat Khatam</button>
+ <button className="detail-certificate" onClick={onProgress}>📊 Progres & Sertifikat Khatam</button>
  <section className="detail-guide"><h3>PETUNJUK</h3><ul><li>Mulai dari Jalur Belajar untuk mengikuti urutan materi.</li><li>Buka Database untuk melihat materi, penjelasan, dan contoh.</li><li>Latihan secara rutin melalui Kuis dan Game agar kemampuan semakin kuat.</li></ul></section>
  <p className="detail-saved">Progres tersimpan otomatis di perangkat ini.</p></div>
 }
 
-function ModuleCard({m,done,onClick}){return <button className={`module-card ${m.color}`} onClick={onClick}><div className="module-icon">{m.icon}</div><div className="module-copy"><small>LANGKAH {m.step}</small><h3>{m.title}</h3><p>{m.desc}</p><div className="module-progress"><span style={{width:`${Math.min(100,done/Math.max(1,(lessonData[m.id]||[]).length)*100)}%`}}/></div><em>{done} / {(lessonData[m.id]||[]).length} dipelajari · {done?Math.round(done/(lessonData[m.id]||[]).length*100):0}%</em></div><span className="module-arrow">›</span></button>}
+const studyContent={
+ kana:[
+  {jp:'あ',reading:'a',meaning:'bunyi a',example:'あさ (asa) = pagi',note:'Hiragana untuk vokal a. Perhatikan urutan goresan dari atas ke bawah.'},
+  {jp:'い',reading:'i',meaning:'bunyi i',example:'いえ (ie) = rumah',note:'Hiragana untuk vokal i. Bentuknya terdiri dari dua goresan.'},
+  {jp:'う',reading:'u',meaning:'bunyi u',example:'うみ (umi) = laut',note:'Hiragana untuk vokal u.'},
+  {jp:'え',reading:'e',meaning:'bunyi e',example:'えき (eki) = stasiun',note:'Hiragana untuk vokal e.'},
+  {jp:'お',reading:'o',meaning:'bunyi o',example:'おかね (okane) = uang',note:'Hiragana untuk vokal o.'},
+  {jp:'ア・イ・ウ・エ・オ',reading:'a · i · u · e · o',meaning:'Lima vokal Katakana',example:'アニメ (anime) = anime',note:'Katakana lazim dipakai untuk kata serapan, nama asing, dan penekanan.'}
+ ],
+ kotoba:[
+  {jp:'おはようございます',reading:'ohayou gozaimasu',meaning:'selamat pagi (sopan)',example:'おはようございます。げんきですか。= Selamat pagi. Apa kabar?',note:'Gunakan untuk menyapa pada pagi hari dalam situasi sopan.'},
+  {jp:'こんにちは',reading:'konnichiwa',meaning:'selamat siang / halo',example:'こんにちは、田中さん。= Halo, Tanaka.',note:'Salam umum pada siang hari.'},
+  {jp:'ありがとうございます',reading:'arigatou gozaimasu',meaning:'terima kasih (sopan)',example:'ありがとうございます。= Terima kasih.',note:'Bentuk sopan dari ありがとう.'},
+  {jp:'すみません',reading:'sumimasen',meaning:'permisi / maaf',example:'すみません、駅はどこですか。= Permisi, stasiun di mana?',note:'Dapat digunakan untuk meminta perhatian, meminta maaf, atau berterima kasih dalam konteks tertentu.'},
+  {jp:'みず',reading:'mizu',meaning:'air',example:'みずをください。= Tolong beri saya air.',note:'Kata benda; partikel を menandai objek tindakan.'}
+ ],
+ bunpou:[
+  {jp:'A は B です',reading:'A wa B desu',meaning:'A adalah B',example:'わたしは学生です。= Saya pelajar.',note:'は ditulis ha tetapi dibaca wa ketika menjadi penanda topik.'},
+  {jp:'A は B じゃありません',reading:'A wa B ja arimasen',meaning:'A bukan B (bentuk negatif sopan)',example:'わたしは先生じゃありません。= Saya bukan guru.',note:'じゃありません adalah bentuk negatif percakapan sopan; ではありません lebih formal.'},
+  {jp:'N の N',reading:'N no N',meaning:'kepemilikan atau hubungan antarkata benda',example:'わたしの本 = buku saya.',note:'の menghubungkan dua kata benda.'},
+  {jp:'これ / それ / あれ',reading:'kore / sore / are',meaning:'ini / itu dekat lawan bicara / itu jauh',example:'これは本です。= Ini buku.',note:'これ dekat pembicara, それ dekat lawan bicara, あれ jauh dari keduanya.'},
+  {jp:'N を Vます',reading:'N o V-masu',meaning:'melakukan kata kerja pada objek',example:'水を飲みます。= Minum air.',note:'を ditulis wo tetapi umumnya dibaca o sebagai penanda objek.'}
+ ],
+ kanji:[
+  {jp:'日',reading:'ひ・にち・じつ (hi/nichi/jitsu)',meaning:'matahari; hari',example:'日本 (にほん) = Jepang · 日曜日 (にちようび) = Minggu',note:'Bacaan kanji berubah sesuai gabungan katanya.'},
+  {jp:'月',reading:'つき・げつ・がつ (tsuki/getsu/gatsu)',meaning:'bulan',example:'月曜日 (げつようび) = Senin · 一月 (いちがつ) = Januari',note:'つき adalah salah satu bacaan kunyomi.'},
+  {jp:'火',reading:'ひ・か (hi/ka)',meaning:'api',example:'火曜日 (かようび) = Selasa · 火山 (かざん) = gunung berapi',note:'Perhatikan perubahan bacaan dalam kosakata gabungan.'},
+  {jp:'水',reading:'みず・すい (mizu/sui)',meaning:'air',example:'水曜日 (すいようび) = Rabu · 水 (みず) = air',note:'Kanji ini sering muncul pada kata terkait air.'},
+  {jp:'人',reading:'ひと・じん・にん (hito/jin/nin)',meaning:'orang',example:'日本人 (にほんじん) = orang Jepang · 三人 (さんにん) = tiga orang',note:'じん sering dipakai untuk kebangsaan; にん untuk hitungan orang tertentu.'}
+ ],
+ kaiwa:[
+  {jp:'はじめまして。',reading:'Hajimemashite.',meaning:'Salam kenal.',example:'A: はじめまして。アニです。 B: はじめまして。田中です。',note:'Dipakai saat pertama kali bertemu.'},
+  {jp:'お名前は何ですか。',reading:'Onamae wa nan desu ka.',meaning:'Siapa nama Anda?',example:'A: お名前は何ですか。 B: アニです。',note:'お membuat ungkapan lebih sopan; か menandai pertanyaan.'},
+  {jp:'どこから来ましたか。',reading:'Doko kara kimashita ka.',meaning:'Anda berasal dari mana?',example:'インドネシアから来ました。= Saya berasal dari Indonesia.',note:'から menunjukkan asal atau titik awal.'},
+  {jp:'もう一度お願いします。',reading:'Mou ichido onegaishimasu.',meaning:'Tolong sekali lagi.',example:'すみません。もう一度お願いします。',note:'Ungkapan berguna ketika tidak mendengar atau belum memahami.'},
+  {jp:'ゆっくり話してください。',reading:'Yukkuri hanashite kudasai.',meaning:'Tolong berbicara pelan-pelan.',example:'すみません、ゆっくり話してください。',note:'～てください digunakan untuk permintaan sopan.'}
+ ],
+ review:[
+  {jp:'ありがとう',reading:'arigatou',meaning:'terima kasih',example:'ありがとうございます。',note:'Kotoba: salam dan ungkapan sehari-hari.'},
+  {jp:'わたしは学生です',reading:'watashi wa gakusei desu',meaning:'Saya pelajar.',example:'Pola A は B です.',note:'Bunpou: pola kalimat pernyataan.'},
+  {jp:'山',reading:'やま (yama)',meaning:'gunung',example:'富士山 (ふじさん) = Gunung Fuji',note:'Kanji: 山 berarti gunung.'},
+  {jp:'すみません',reading:'sumimasen',meaning:'permisi / maaf',example:'すみません、トイレはどこですか。',note:'Kaiwa: meminta bantuan atau perhatian.'}
+ ],
+ jft:[
+  {jp:'案内',reading:'あんない (annai)',meaning:'petunjuk / informasi',example:'駅の案内を見ます。= Saya melihat petunjuk stasiun.',note:'Perhatikan kata kunci dan informasi penting pada pengumuman.'},
+  {jp:'申込書',reading:'もうしこみしょ (moushikomisho)',meaning:'formulir pendaftaran',example:'申込書を書いてください。= Tolong isi formulir pendaftaran.',note:'Dalam soal, identifikasi apa yang diminta untuk diisi.'},
+  {jp:'予約',reading:'よやく (yoyaku)',meaning:'reservasi / pemesanan',example:'ホテルを予約しました。= Saya sudah memesan hotel.',note:'Kata ini sering muncul dalam konteks layanan dan perjalanan.'},
+  {jp:'危ない',reading:'あぶない (abunai)',meaning:'berbahaya',example:'ここは危ないです。= Tempat ini berbahaya.',note:'Pahami tanda peringatan dan instruksi keselamatan.'}
+ ],
+ ssw:[
+  {jp:'安全',reading:'あんぜん (anzen)',meaning:'keselamatan / aman',example:'安全に気をつけてください。= Harap perhatikan keselamatan.',note:'Istilah penting lintas bidang kerja.'},
+  {jp:'確認',reading:'かくにん (kakunin)',meaning:'memeriksa / memastikan',example:'もう一度確認してください。= Tolong periksa sekali lagi.',note:'Ikuti instruksi kerja dan pastikan hasil sebelum melanjutkan.'},
+  {jp:'清掃',reading:'せいそう (seisou)',meaning:'pembersihan',example:'部屋を清掃します。= Membersihkan kamar.',note:'Sering digunakan pada pekerjaan kebersihan dan perhotelan.'},
+  {jp:'道具',reading:'どうぐ (dougu)',meaning:'alat / perkakas',example:'道具を準備してください。= Tolong siapkan alat.',note:'Kenali nama alat dan cara penyimpanannya sesuai pelatihan kerja.'},
+  {jp:'報告',reading:'ほうこく (houkoku)',meaning:'laporan / melaporkan',example:'仕事が終わったら報告します。= Setelah pekerjaan selesai, saya akan melapor.',note:'Komunikasi dan pelaporan merupakan kebiasaan penting di tempat kerja.'}
+ ],
+ mensetsu:[
+  {jp:'自己紹介',reading:'じこしょうかい (jikoshoukai)',meaning:'perkenalan diri',example:'はじめまして。アニと申します。インドネシアから来ました。',note:'Sebutkan nama, asal, pengalaman atau kemampuan yang relevan secara singkat.'},
+  {jp:'志望動機',reading:'しぼうどうき (shibou douki)',meaning:'alasan melamar',example:'日本の技術を学び、仕事に生かしたいです。= Saya ingin mempelajari teknologi Jepang dan menerapkannya dalam pekerjaan.',note:'Jawaban harus jujur dan spesifik terhadap pekerjaan yang dilamar.'},
+  {jp:'長所',reading:'ちょうしょ (chousho)',meaning:'kelebihan',example:'私の長所は、まじめで責任感があることです。',note:'Berikan satu kelebihan disertai contoh nyata.'},
+  {jp:'経験',reading:'けいけん (keiken)',meaning:'pengalaman',example:'飲食店で一年働いた経験があります。= Saya memiliki pengalaman bekerja satu tahun di restoran.',note:'Jelaskan pengalaman sesuai fakta; jangan mengarang riwayat kerja.'}
+ ],
+ japan:[
+  {jp:'パスポート',reading:'pasupooto',meaning:'paspor',example:'パスポートの有効期限を確認します。= Periksa masa berlaku paspor.',note:'Periksa persyaratan dan masa berlaku melalui instansi resmi.'},
+  {jp:'在留資格',reading:'ざいりゅうしかく (zairyuu shikaku)',meaning:'status izin tinggal',example:'在留資格を確認してください。= Harap periksa status izin tinggal.',note:'Jenis status dan prosedur dapat berubah; verifikasi melalui otoritas resmi Jepang.'},
+  {jp:'航空券',reading:'こうくうけん (koukuuken)',meaning:'tiket pesawat',example:'航空券を予約しました。= Saya sudah memesan tiket pesawat.',note:'Cocokkan nama pada tiket dengan dokumen perjalanan.'},
+  {jp:'住所',reading:'じゅうしょ (juusho)',meaning:'alamat',example:'日本の住所を書いてください。= Tolong tulis alamat di Jepang.',note:'Pastikan alamat tempat tinggal dan kontak penerima jelas.'}
+ ]
+}
+
+// Kana dasar lengkap: gojuon (46), dakuten/handakuten, dan kombinasi yoon.
+const kanaRows = [
+ ['あ','い','う','え','お','a','i','u','e','o'],['か','き','く','け','こ','ka','ki','ku','ke','ko'],['さ','し','す','せ','そ','sa','shi','su','se','so'],['た','ち','つ','て','と','ta','chi','tsu','te','to'],['な','に','ぬ','ね','の','na','ni','nu','ne','no'],['は','ひ','ふ','へ','ほ','ha','hi','fu','he','ho'],['ま','み','む','め','も','ma','mi','mu','me','mo'],['や','ゆ','よ','','','ya','yu','yo','',''],['ら','り','る','れ','ろ','ra','ri','ru','re','ro'],['わ','を','ん','','','wa','o','n','','']
+]
+const kataRows = [
+ ['ア','イ','ウ','エ','オ','a','i','u','e','o'],['カ','キ','ク','ケ','コ','ka','ki','ku','ke','ko'],['サ','シ','ス','セ','ソ','sa','shi','su','se','so'],['タ','チ','ツ','テ','ト','ta','chi','tsu','te','to'],['ナ','ニ','ヌ','ネ','ノ','na','ni','nu','ne','no'],['ハ','ヒ','フ','ヘ','ホ','ha','hi','fu','he','ho'],['マ','ミ','ム','メ','モ','ma','mi','mu','me','mo'],['ヤ','ユ','ヨ','','','ya','yu','yo','',''],['ラ','リ','ル','レ','ロ','ra','ri','ru','re','ro'],['ワ','ヲ','ン','','','wa','o','n','','']
+]
+const kanaItems = rows => rows.flatMap(r=>r.slice(0,5).map((jp,i)=>jp?({jp,reading:r[i+5],meaning:`bunyi ${r[i+5]}`,example:`${jp} dibaca ${r[i+5]}.`,note:'Latih pengenalan bentuk dan bunyi. Ikuti urutan goresan standar saat menulis.'}):[]))
+const voicedRows = [
+ ['が','ぎ','ぐ','げ','ご','ga','gi','gu','ge','go'],['ざ','じ','ず','ぜ','ぞ','za','ji','zu','ze','zo'],['だ','ぢ','づ','で','ど','da','ji (langka)','zu (langka)','de','do'],['ば','び','ぶ','べ','ぼ','ba','bi','bu','be','bo'],['ぱ','ぴ','ぷ','ぺ','ぽ','pa','pi','pu','pe','po']
+]
+const yoonRows = [
+ ['きゃ','きゅ','きょ','kya','kyu','kyo'],['しゃ','しゅ','しょ','sha','shu','sho'],['ちゃ','ちゅ','ちょ','cha','chu','cho'],['にゃ','にゅ','にょ','nya','nyu','nyo'],['ひゃ','ひゅ','ひょ','hya','hyu','hyo'],['みゃ','みゅ','みょ','mya','myu','myo'],['りゃ','りゅ','りょ','rya','ryu','ryo'],['ぎゃ','ぎゅ','ぎょ','gya','gyu','gyo'],['じゃ','じゅ','じょ','ja','ju','jo'],['びゃ','びゅ','びょ','bya','byu','byo'],['ぴゃ','ぴゅ','ぴょ','pya','pyu','pyo']
+]
+studyContent.kana = [
+ ...kanaItems(kanaRows),
+ ...kanaItems(kataRows).map(x=>({...x,note:'Katakana digunakan terutama untuk kata serapan, nama asing, onomatope, dan penekanan.'})),
+ ...voicedRows.flatMap(r=>r.slice(0,5).flatMap((jp,i)=>[jp,String.fromCodePoint(jp.codePointAt(0)+0x60)].map(ch=>({jp:ch,reading:r[i+5],meaning:`bunyi ${r[i+5]} (dakuten/handakuten)`,example:`${ch} dibaca ${r[i+5]}.`,note:'Tanda ゛mengubah bunyi menjadi bersuara; tanda ゜mengubah baris H menjadi P.'})))),
+ ...yoonRows.flatMap(r=>r.slice(0,3).flatMap((jp,i)=>[jp,...Array.from(jp).map(ch=>String.fromCodePoint(ch.codePointAt(0)+0x60)).join('')].map(ch=>({jp:ch,reading:r[i+3],meaning:`bunyi ${r[i+3]} (yōon)`,example:`${ch} dibaca ${r[i+3]}.`,note:'Yōon menggabungkan kana berakhiran bunyi i dengan ゃ・ゅ・ょ kecil.'}))))
+]
+const extraVocab = [
+ ['わたし','watashi','saya','わたしは学生です。= Saya pelajar.'],['あなた','anata','Anda','あなたは先生ですか。= Apakah Anda guru?'],['がくせい','gakusei','pelajar','わたしは学生です。'],['せんせい','sensei','guru','田中先生 = Guru Tanaka'],['ともだち','tomodachi','teman','友達と話します。= Berbicara dengan teman.'],['がっこう','gakkou','sekolah','学校へ行きます。= Pergi ke sekolah.'],['かぞく','kazoku','keluarga','家族は四人です。= Keluarga saya empat orang.'],['たべます','tabemasu','makan','パンを食べます。= Makan roti.'],['のみます','nomimasu','minum','水を飲みます。= Minum air.'],['いきます','ikimasu','pergi','学校へ行きます。= Pergi ke sekolah.'],['きます','kimasu','datang','友達が来ます。= Teman datang.'],['みます','mimasu','melihat/menonton','テレビを見ます。= Menonton TV.'],['ききます','kikimasu','mendengar/bertanya','音楽を聞きます。= Mendengarkan musik.'],['よみます','yomimasu','membaca','本を読みます。= Membaca buku.'],['かきます','kakimasu','menulis','名前を書きます。= Menulis nama.'],['ほん','hon','buku','これは本です。= Ini buku.'],['えき','eki','stasiun','駅へ行きます。= Pergi ke stasiun.'],['でんしゃ','densha','kereta listrik','電車で行きます。= Pergi naik kereta.'],['きょう','kyou','hari ini','今日は休みです。= Hari ini libur.'],['あした','ashita','besok','明日学校へ行きます。= Besok pergi ke sekolah.']
+]
+studyContent.kotoba.push(...extraVocab.map(([jp,reading,meaning,example])=>({jp,reading,meaning,example,note:'Perhatikan konteks pemakaian dan partikel yang menyertai kata ini. Ucapkan beberapa kali lalu buat satu kalimat sendiri.'})))
+const extraGrammar = [
+ ['A は B ですか','A wa B desu ka','Apakah A adalah B?','田中さんは先生ですか。= Apakah Tanaka guru?','か diletakkan di akhir kalimat untuk membentuk pertanyaan sopan.'],
+ ['N も','N mo','juga','わたしも学生です。= Saya juga pelajar.','も menggantikan は/が ketika menyatakan “juga” pada unsur yang sama.'],
+ ['N じゃありません','N ja arimasen','bukan N','これは本じゃありません。= Ini bukan buku.','Bentuk negatif sopan; ではありません lebih formal.'],
+ ['N の N','N no N','hubungan/kepemilikan','これはわたしの本です。= Ini buku saya.','の menghubungkan kata benda, misalnya kepemilikan atau kategori.'],
+ ['ここ・そこ・あそこ','koko / soko / asoko','di sini / di situ / di sana','トイレはあそこです。= Toilet ada di sana.','ここ dekat pembicara, そこ dekat lawan bicara, あそこ jauh dari keduanya.'],
+ ['N へ 行きます','N e ikimasu','pergi ke N','学校へ行きます。= Pergi ke sekolah.','へ ditulis he tetapi dibaca e sebagai penanda arah.'],
+ ['N で Vます','N de V-masu','melakukan kegiatan di/dengan N','図書館で勉強します。= Belajar di perpustakaan.','で dapat menandai tempat berlangsungnya kegiatan atau alat/cara.'],
+ ['N と N','N to N','N dan N','パンと水を買います。= Membeli roti dan air.','と menghubungkan kata benda dalam daftar lengkap.'],
+ ['～ませんか','-masen ka','ajakan sopan','いっしょに行きませんか。= Maukah pergi bersama?','Bentuk negatif pertanyaan dapat berfungsi sebagai ajakan.'],
+ ['～てください','-te kudasai','tolong lakukan','ゆっくり話してください。= Tolong bicara pelan-pelan.','Gunakan bentuk te kata kerja diikuti ください untuk permintaan sopan.']
+]
+studyContent.bunpou.push(...extraGrammar.map(([jp,reading,meaning,example,note])=>({jp,reading,meaning,example,note})))
+
+function ActivityPage({module,activityName,onBack,onDone,done}){
+ const [revealed,setRevealed]=useState({}),[answer,setAnswer]=useState({}),[checked,setChecked]=useState({}),[typed,setTyped]=useState({}),[heard,setHeard]=useState({}),[listening,setListening]=useState(-1)
+ const items=studyContent[module?.id]||studyContent.kana
+ const writingMode=/coretan|menulis/i.test(activityName||'')
+ const quizMode=!writingMode && /kuis|ulangan|simulasi|speed|combo|game|tantangan|pasangkan|dengar|roleplay|dialog|interview|jawaban|latihan/i.test(activityName||'')
+ const choicesFor=(item)=>[item.meaning,...items.filter(x=>x.meaning!==item.meaning).slice(0,3).map(x=>x.meaning)]
+ const speak=(text)=>{if(!('speechSynthesis' in window)){alert('Fitur audio tidak didukung browser ini. Coba Chrome atau Edge terbaru.');return}window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';u.rate=.82;const voices=window.speechSynthesis.getVoices();const ja=voices.find(v=>v.lang?.toLowerCase().startsWith('ja'));if(ja)u.voice=ja;window.speechSynthesis.speak(u)}
+ const practiceSpeech=(text,i)=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){setHeard(v=>({...v,[i]:'Browser tidak mendukung pengenalan suara. Gunakan tombol dengar lalu ulangi secara mandiri.'}));return}const rec=new SR();rec.lang='ja-JP';rec.interimResults=false;rec.maxAlternatives=3;setListening(i);setHeard(v=>({...v,[i]:'Mendengarkan… ucapkan sekarang.'}));rec.onresult=e=>{const said=e.results[0][0].transcript;setHeard(v=>({...v,[i]:`Terdengar: ${said}`}));setListening(-1)};rec.onerror=()=>{setHeard(v=>({...v,[i]:'Audio tidak tertangkap. Periksa izin mikrofon dan coba lagi.'}));setListening(-1)};rec.onend=()=>setListening(v=>v===i?-1:v);try{rec.start()}catch(e){setListening(-1)}}
+ return <section className="simple-panel activity-panel">
+  <button className="back" onClick={onBack}>← Kembali ke materi</button>
+  <small>{module?.title||'SAKURAJAPAN'} · PEMBELAJARAN</small>
+  <h2>{activityName}</h2>
+  <p>{quizMode?'Jawab latihan berdasarkan materi. Setelah memilih, baca pembahasannya sebelum lanjut.':writingMode?'Latih penulisan karakter atau kosakata. Ketik jawaban sesuai contoh.':'Pelajari materi, bacaan, arti, contoh penggunaan, dan catatan penting berikut.'}</p>
+  {items.map((item,i)=>{
+   const key=`${activityName}-${i}`
+   const storedKey=`${module?.id||'kana'}-${key}`
+   const isDone=done.includes(storedKey)
+   return <article className="activity-lesson-card" key={key}>
+    <div className="activity-card-head"><span>Materi {i+1}</span>{isDone&&<b>✓ Dipelajari</b>}</div>
+    <h3>{item.jp}</h3><p className="activity-reading">{item.reading}</p><div className="audio-practice"><button type="button" onClick={()=>speak(item.jp)}>🔊 Dengarkan Jepang</button><button type="button" onClick={()=>practiceSpeech(item.jp,i)} disabled={listening===i}>🎙️ {listening===i?'Mendengarkan…':'Latihan bicara'}</button></div>{heard[i]&&<p className="speech-feedback">{heard[i]}</p>}
+    {!quizMode&&!writingMode&&<><p><b>Arti:</b> {revealed[i]?item.meaning:'••••••••'}</p><button className="start-wide secondary" onClick={()=>setRevealed(v=>({...v,[i]:!v[i]}))}>{revealed[i]?'Sembunyikan arti':'Tampilkan arti'}</button><p><b>Contoh:</b> {item.example}</p><p className="activity-note">{item.note}</p></>}
+    {quizMode&&<><p><b>Pilih arti yang benar:</b></p><div className="quiz-options">{choicesFor(item).map(option=><button key={option} className={checked[i]?(option===item.meaning?'correct':answer[i]===option?'incorrect':''):''} disabled={!!checked[i]} onClick={()=>setAnswer(v=>({...v,[i]:option}))}>{option}</button>)}</div><button className="start-wide" disabled={!answer[i]||!!checked[i]} onClick={()=>setChecked(v=>({...v,[i]:true}))}>Periksa jawaban</button>{checked[i]&&<p>{answer[i]===item.meaning?'Benar!':`Belum tepat. Jawaban: ${item.meaning}.`} {item.note}</p>}</>}
+    {writingMode&&<><p><b>Tulis:</b> {item.jp}</p><input value={typed[i]||''} onChange={e=>setTyped(v=>({...v,[i]:e.target.value}))} placeholder="Ketik karakter atau kata di sini"/><p>{typed[i]===item.jp?'Tepat! Penulisan sesuai target.':'Coba tulis karakter/kata seperti contoh di atas.'}</p></>}
+    <button className="start-wide" onClick={()=>onDone(`${activityName}-${i}`)} disabled={isDone}>Tandai materi ini dipelajari <Check/></button>
+   </article>
+  })}
+  <p className="activity-note">Materi ini merupakan paket dasar pembelajaran. Untuk ujian resmi atau persyaratan kerja, cocokkan selalu dengan silabus dan informasi terbaru dari lembaga terkait.</p>
+ </section>
+}
+
+function ModuleCard({m,done,onClick}){return <button className={`module-card ${m.color}`} onClick={onClick}><div className="module-icon">{m.icon}</div><div className="module-copy"><small>LANGKAH {m.step}</small><h3>{m.title}</h3><p>{m.desc}</p><div className="module-progress"><span style={{width:`${Math.min(100,done/Math.max(1,(studyContent[m.id]||[]).length)*100)}%`}}/></div><em>{done} / {(studyContent[m.id]||[]).length} dipelajari · {done?Math.round(done/(studyContent[m.id]||[]).length*100):0}%</em></div><span className="module-arrow">›</span></button>}
 function LessonPage({item,index,done,onBack,onDone}){if(!item)return <section className="simple-panel"><button onClick={onBack}>Kembali</button><h2>Materi belum tersedia</h2></section>;return <section className="simple-panel"><button className="back" onClick={onBack}>← Kembali ke bab</button><small>PELAJARAN {index+1}</small><h2>{item[0]}</h2><h3>{item[1]}</h3><div className="lesson-example">{item[2]}</div><p>Pelajari contoh berikut, baca dengan suara pelan, lalu ulangi.</p><button className="start-wide" onClick={()=>{onDone();onBack()}}>{done?'Sudah selesai':'Tandai selesai'} <Check/></button></section>}
 function QuizPage({index,score,chosen,finished,onAnswer,onNext,onRestart,onHome}){const q=questions[index];return <section className="simple-panel"><small>KUIS · {Math.min(index+1,questions.length)} / {questions.length}</small>{finished?<><h2>Kuis selesai!</h2><div className="big-score">{Math.round(score/questions.length*100)}%</div><p>Jawaban benar: {score} dari {questions.length}</p><button className="start-wide" onClick={onRestart}>Coba lagi</button><button className="start-wide secondary" onClick={onHome}>Beranda</button></>:<><div className="quiz-bar"><span style={{width:`${(index+1)/questions.length*100}%`}}/></div><h2>{q.q}</h2><div className="quiz-options">{q.opts.map(o=><button className={chosen&&o===q.a?'correct':''} disabled={!!chosen} key={o} onClick={()=>onAnswer(o)}>{o}</button>)}</div>{chosen&&<p>{q.why}</p>}<button className="start-wide" disabled={!chosen} onClick={onNext}>Lanjut <ChevronRight/></button></>}</section>}
 createRoot(document.getElementById('root')).render(<App/>)

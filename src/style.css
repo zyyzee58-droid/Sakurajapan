@@ -389,3 +389,28 @@ html[data-theme="sakura"] .detail-action-card em{background:linear-gradient(145d
 html[data-theme="sakura"] .detail-track i{background:linear-gradient(90deg,#e6a9c5,#b85d91)}
 @media(min-width:700px){.module-detail{width:min(100%,435px)}}
 @media(max-width:560px){.module-detail{width:100%;margin-bottom:75px}.detail-hero h1{font-size:20px}.detail-action-card{min-height:105px}}
+
+/* Learning content panels */
+.activity-panel{ text-align:left; }
+.activity-panel>small{display:block;letter-spacing:.12em;font-weight:800;color:var(--accent,#a85b32);margin:12px 0 8px;font-size:.68rem}
+.activity-panel>h2{margin:8px 0 10px;font-family:Georgia,serif;font-size:clamp(1.45rem,4vw,2rem)}
+.activity-panel>p{line-height:1.65;color:var(--muted,#806c61)}
+.activity-lesson-card{background:var(--card,rgba(255,255,255,.78));border:1px solid rgba(151,91,53,.2);border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 7px 0 rgba(133,73,39,.12),0 12px 24px rgba(82,49,32,.08)}
+.activity-card-head{display:flex;justify-content:space-between;align-items:center;font-size:.72rem;color:var(--accent,#a85b32);font-weight:800;letter-spacing:.06em}
+.activity-lesson-card h3{font-family:Georgia,serif;font-size:1.7rem;margin:12px 0 2px;color:var(--ink,#4d3024)}
+.activity-reading{font-size:.9rem;color:var(--accent,#a85b32);font-weight:700;margin:0 0 12px}
+.activity-lesson-card p{line-height:1.6}
+.activity-note{background:rgba(185,119,74,.1);padding:12px;border-radius:12px;font-size:.85rem;color:var(--muted,#765d50)}
+.activity-lesson-card input{width:100%;box-sizing:border-box;border:1px solid rgba(151,91,53,.3);border-radius:12px;padding:12px;background:rgba(255,255,255,.85);color:var(--ink,#4d3024);font:inherit;margin:8px 0}
+.activity-lesson-card .start-wide{margin:8px 0}
+.quiz-options button.incorrect{border-color:#c65b58;background:#fff0ed;color:#9d3835}
+
+/* Listening + speaking lesson controls */
+.audio-practice{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0 15px}
+.audio-practice button{border:1px solid #d9a47f;background:linear-gradient(180deg,#fffaf4,#f5dfcf);color:var(--text);border-radius:14px;padding:10px 14px;font-size:12px;font-weight:700;box-shadow:0 4px 0 #b97950,0 8px 16px #6b321b18;transition:transform .18s,box-shadow .18s}
+.audio-practice button:active{transform:translateY(3px);box-shadow:0 1px 0 #b97950}
+.audio-practice button:disabled{opacity:.65;cursor:wait}
+.speech-feedback{padding:10px 12px;border-radius:12px;background:#f8ebdf;border:1px solid #e7c6aa;color:#71452d;font-size:12px}
+html[data-theme="sakura"] .audio-practice button{background:linear-gradient(180deg,#fffaff,#f6dce8);border-color:#d9a4bd;box-shadow:0 4px 0 #b66f91,0 8px 16px #6b321b18}
+html[data-theme="sakura"] .audio-practice button:active{box-shadow:0 1px 0 #b66f91}
+html[data-theme="sakura"] .speech-feedback{background:#faeaf1;border-color:#e6bfd0;color:#70445a}
