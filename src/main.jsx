@@ -87,9 +87,10 @@ function App(){
   <main className="frame">
    {page==='home'&&<><section className="welcome glass"><div className="tiny-label">✿ BELAJAR MANDIRI</div><h1>Sakurajapan</h1><p>Belajar bahasa Jepang, selangkah demi selangkah.</p><div className="quick-tags">{['Hiragana','Kotoba','Bunpou','Kanji','Kaiwa','Ulangan','JFT-Basic'].map(x=><span key={x}>✿ {x}</span>)}</div></section>
     <section className="continue-grid"><div className="continue-card glass"><small>Lanjutkan belajar · Bab 1</small><div className="action-row"><button onClick={()=>openModule('kana')}><BookOpen/> Belajar</button><button onClick={startQuiz}><PenLine/> Kuis</button></div><button className="start-row" onClick={()=>openModule('kana')}>Mulai belajar <ChevronRight/></button></div><div className="progress-card glass"><div className="ring" style={{'--pct':`${progress}%`}}><b>{progress}%</b></div><div className="progress-lines"><p>Kata dihafal <b>{done.length} / {total}</b></p><p>Bab selesai <b>{done.length} / {total}</b></p><p>Bab tersedia <b>{total}</b></p></div></div></section>
-    <div className="section-title"><span>PILIH PEMBELAJARAN</span><small>10 langkah belajar</small></div><section className="module-grid">{modules.map(m=><ModuleCard key={m.id} m={m} done={done.filter(x=>x.startsWith(m.id+'-')).length} onClick={()=>openModule(m.id)}/>)}</section>
+    <section className="home-next glass"><span>日本語への道</span><h2>Siap melanjutkan perjalananmu?</h2><p>Sepuluh langkah belajar, dari mengenal huruf hingga persiapan bekerja di Jepang.</p><button className="start-wide" onClick={()=>setPage('chapters')}>Lihat 10 langkah belajar <ChevronRight/></button></section>
    </>}
-   {page==='module'&&<ModuleDetail active={current} done={done} progress={progress} onBack={()=>setPage('home')} onLesson={()=>{setActivityName('Jalur Belajar');setPage('activity')}} onQuiz={startQuiz} onWriting={()=>setPage('writing')} onArrange={()=>setPage('arrange')} onActivity={name=>{setActivityName(name);setPage('activity')}} onProgress={()=>setPage('progress')} onNotice={setNotice} />}
+   {page==='chapters'&&<ChapterPage modules={modules} done={done} studyContent={studyContent} onOpen={openModule} progress={progress}/> }
+   {page==='module'&&<ModuleDetail active={current} done={done} progress={progress} onBack={()=>setPage('chapters')} onLesson={()=>{setActivityName('Jalur Belajar');setPage('activity')}} onQuiz={startQuiz} onWriting={()=>setPage('writing')} onArrange={()=>setPage('arrange')} onActivity={name=>{setActivityName(name);setPage('activity')}} onProgress={()=>setPage('progress')} onNotice={setNotice} />}
    {page==='activity'&&<ActivityPage module={current} activityName={activityName} onBack={()=>setPage('module')} onDone={key=>markDone(`${active}-${key}`)} done={done}/> }
    {page==='lesson'&&<LessonPage item={(lessonData[active]||[])[quizIndex]} index={quizIndex} done={done.includes(`${active}-${quizIndex}`)} onBack={()=>setPage('module')} onDone={()=>markDone(`${active}-${quizIndex}`)}/>}
    {page==='practice'&&<section className="simple-panel"><h2>Ruang latihan</h2><p>Asah kemampuanmu melalui latihan singkat.</p><button className="start-wide" onClick={startQuiz}>Mulai kuis <ChevronRight/></button><button className="start-wide secondary" onClick={()=>setPage('writing')}>Latihan menulis</button><button className="start-wide secondary" onClick={()=>setPage('arrange')}>Susun kalimat</button></section>}
@@ -98,7 +99,7 @@ function App(){
    {page==='arrange'&&<section className="simple-panel"><h2>Susun kalimat</h2><p>“Saya adalah pelajar.”</p><div className="word-bank">{wordOrder.map((w,i)=><button key={i} onClick={()=>setWordOrder(a=>a.filter((_,j)=>j!==i))}>{w} ×</button>)}</div><div className="word-bank">{['わたしは','学生','です'].filter(w=>!wordOrder.includes(w)).map(w=><button key={w} onClick={()=>setWordOrder(a=>[...a,w])}>{w}</button>)}</div><button className="start-wide" onClick={()=>setNotice(wordOrder.join('')==='わたしは学生です'?'Benar!':'Urutkan kembali.')}>Periksa jawaban</button></section>}
    {page==='progress'&&<section className="simple-panel"><h2>Progres belajar</h2><div className="ring large-ring" style={{'--pct':`${progress}%`}}><b>{progress}%</b></div><p>{done.length} materi selesai dari {total} materi contoh yang tersedia.</p></section>}
   </main>
-  <nav className="bottom-nav"><button className={page==='home'?'selected':''} onClick={()=>setPage('home')}><Home/><span>Beranda</span></button><button className={['module','lesson'].includes(page)?'selected':''} onClick={()=>setPage('module')}><BookOpen/><span>Bab</span></button><button onClick={()=>setShowTheme(true)}><Palette/><span>Tema</span></button></nav>
+  {page==='home'&&<nav className="bottom-nav"><button className="selected" onClick={()=>setPage('home')}><Home/><span>Beranda</span></button><button onClick={()=>setPage('chapters')}><BookOpen/><span>Bab</span></button><button onClick={()=>setShowTheme(true)}><Palette/><span>Tema</span></button></nav>}
   {showTheme&&<div className="modal-backdrop" onClick={()=>setShowTheme(false)}><section className="theme-modal" onClick={e=>e.stopPropagation()}><button className="modal-close" onClick={()=>setShowTheme(false)}><X/></button><h3>Pilih tema</h3><div className="theme-options"><button className={theme==='sakura'?'chosen':''} onClick={()=>setTheme('sakura')}><b>桜</b><span>Sakura</span></button><button className={theme==='autumn'?'chosen':''} onClick={()=>setTheme('autumn')}><b>葉</b><span>Musim Gugur</span></button></div><div className="sound-settings">
  <div className="sound-heading"><b>♫ Efek suara</b><button className={`sound-toggle ${soundEnabled?'on':''}`} onClick={()=>setSoundEnabled(v=>!v)}>{soundEnabled?'Aktif':'Mati'}</button></div>
  <label htmlFor="sound-volume">Volume <b>{soundVolume}%</b></label>
@@ -121,6 +122,23 @@ const moduleDetails={
  mensetsu:{count:'50',unit:'materi',desc:'Siapkan wawancara kerja Jepang, perkenalan diri, CV, dan jawaban untuk pertanyaan umum.',chips:['💼 Wawancara','📄 CV','🗣️ Jawaban','🎯 Simulasi'],stats:['Jawaban dilatih','Total XP','Hari berturut'],learn:[['Pertanyaan Umum','Pertanyaan yang sering muncul','50 materi','問'],['Jiko Shoukai','Susun perkenalan diri','Mulai','自己'],['CV Jepang','Panduan rirekisho dan shokumukeirekisho','Pelajari','履'],['Etika Wawancara','Salam, sikap, dan tata krama','Baca','礼']],practice:[['Simulasi Interview','Latihan tanya jawab','Mulai','🎤'],['Latihan Jawaban','Susun jawaban yang jelas','Mulai','答'],['Pelafalan','Latihan berbicara dengan jelas','Latihan','声'],['Checklist Persiapan','Periksa kesiapan wawancara','Buka','✓']]},
  japan:{count:'33',unit:'panduan',desc:'Kenali tahapan persiapan ke Jepang, dokumen, biaya, perjalanan, dan hal yang perlu disiapkan.',chips:['🛂 Dokumen','💴 Dana','🧳 Perjalanan','✈️ Bandara'],stats:['Panduan dibaca','Total XP','Hari berturut'],learn:[['Dokumen','Daftar dokumen dan persyaratan','Buka panduan','書'],['Alur Keberangkatan','Tahapan persiapan hingga berangkat','Lihat alur','道'],['Persiapan Dana','Rencana biaya dan anggaran','Buka','円'],['Barang Bawaan','Daftar barang penting','Lihat daftar','荷']],practice:[['Checklist Pribadi','Tandai persiapan yang selesai','Mulai','✓'],['Kuis Persiapan','Uji pemahaman panduan','Mulai kuis','問'],['Simulasi Bandara','Kenali proses perjalanan','Mulai','✈'],['Catatan Pribadi','Simpan hal yang perlu diingat','Buka','記']]}
 }
+function ChapterPage({modules,done,studyContent,onOpen,progress}){
+ const total=modules.reduce((n,m)=>n+(studyContent[m.id]?.length||0),0)
+ const completed=done.length
+ const pct=total?Math.round(completed/total*100):0
+ return <section className="chapter-page">
+  <div className="chapter-journey">
+   <div className="chapter-topline"><span>✿ Mode Bab</span><b>日本へ</b></div>
+   <div className="chapter-heading"><div className="chapter-ring" style={{'--pct':`${pct}%`}}><b>{pct}%</b></div><div><h1>10 Langkah ke Jepang</h1><p>Dari huruf pertama sampai berangkat kerja.</p></div></div>
+   <div className="chapter-steps">{modules.map((m,i)=><span key={m.id} className={i===0?'current':''}>{i+1}</span>)}</div>
+   <div className="chapter-summary"><span><b>{pct}%</b>KOTOBA</span><span><b>{pct}%</b>BUNPOU</span><span><b>{pct}%</b>KANJI</span></div>
+   <button className="chapter-start" onClick={()=>onOpen('kana')}>Mulai belajar <ChevronRight/></button>
+  </div>
+  <div className="chapter-grid">{modules.map(m=><ModuleCard key={m.id} m={m} done={done.filter(x=>x.startsWith(m.id+'-')).length} onClick={()=>onOpen(m.id)}/>)}</div>
+  <p className="chapter-saved">Progres tersimpan otomatis di perangkat ini.</p>
+ </section>
+}
+
 function ModuleDetail({active,done,progress,onBack,onLesson,onQuiz,onWriting,onArrange,onActivity,onProgress,onNotice}){
  const d=moduleDetails[active?.id]||moduleDetails.kana
  const completed=done.filter(x=>x.startsWith((active?.id||'kana')+'-')).length
