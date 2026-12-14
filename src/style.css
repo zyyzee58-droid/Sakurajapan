@@ -323,3 +323,54 @@ html[data-theme="sakura"] .falling-leaves i:before{font-size:16px}
  .falling-leaves i{animation:none!important}
  .module-card,.bottom-nav button,.start-wide{transition:none!important}
 }
+
+/* Bab screen: composition matched to the supplied SakuraZen reference */
+.app.page-module .brand-top{display:none}
+.app.page-module{padding-top:18px}
+.app.page-module .frame{width:min(100%,910px);max-width:910px}
+.app.page-module .step-banner{
+  padding:15px 17px 12px;margin:0 0 14px;border-radius:19px;
+  background:linear-gradient(155deg,rgba(166,87,43,.97),rgba(119,57,29,.98));
+  border:1px solid rgba(255,231,204,.72);
+  box-shadow:0 3px 0 #67351f,0 11px 22px rgba(80,39,19,.34),inset 0 1px 0 rgba(255,255,255,.35);
+}
+.app.page-module .step-top{font-size:9px;letter-spacing:.5px;color:#ffe6ce}
+.app.page-module .step-heading{gap:13px;margin:8px 0 10px}
+.app.page-module .step-heading h2{font-size:21px;color:#fff5e9;letter-spacing:.1px}
+.app.page-module .step-heading p{font-size:9px;color:#f7d8bd}
+.app.page-module .small-ring{width:39px;height:39px;background:conic-gradient(#ffe5c8 var(--pct),rgba(255,255,255,.2) 0);box-shadow:0 2px 8px #55281466}
+.app.page-module .small-ring:before{background:#98512e}
+.app.page-module .small-ring b{font-size:10px}
+.app.page-module .step-dots{position:relative;margin:10px 2px 9px;align-items:center}
+.app.page-module .step-dots:before{content:"";position:absolute;left:9px;right:9px;top:50%;height:2px;background:rgba(255,230,207,.52);z-index:-0}
+.app.page-module .step-dots button{position:relative;z-index:1;width:19px;height:19px;border:1px solid rgba(255,226,199,.7);background:#74391f;color:#ffe9d5;font-size:8px;font-weight:700;box-shadow:0 2px 4px #4f261b55}
+.app.page-module .step-dots button.active{background:#fff0df;color:#874526;box-shadow:0 0 0 3px rgba(255,236,215,.18)}
+.app.page-module .progress-bars{gap:4px}
+.app.page-module .progress-bars span{display:flex;flex-direction:column-reverse;gap:1px;padding:5px 4px;background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,.17));border:1px solid rgba(255,238,219,.56);border-radius:8px;color:#fff1e2;font-size:7px;letter-spacing:.3px;box-shadow:inset 0 1px 0 #ffffff50}
+.app.page-module .progress-bars b{font-size:10px}
+.app.page-module .start-wide{width:100%;margin-top:9px;padding:10px 12px;border:1px solid #fff;background:linear-gradient(180deg,#fffaf3,#f5dfcc);border-radius:10px;color:#6d3b25;font-weight:700;font-size:10px;box-shadow:0 3px 0 rgba(77,35,18,.35),inset 0 1px 0 white}
+.app.page-module .module-grid{gap:10px 12px}
+.app.page-module .module-card{min-height:77px;padding:9px 12px;gap:10px;border-radius:16px;background:linear-gradient(145deg,rgba(255,250,246,.98),rgba(250,230,216,.94));border:1px solid rgba(255,255,255,.95);box-shadow:0 2px 0 #fff,0 4px 0 rgba(119,61,32,.52),0 8px 13px rgba(91,44,22,.13),inset 0 1px 0 #fff}
+.app.page-module .module-card:before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:0 5px 5px 0;background:linear-gradient(#d98c59,#8d4526)}
+.app.page-module .module-icon{width:42px;height:42px;border-radius:50%;background:linear-gradient(145deg,#fff,#f1d7c4);border:2px solid #fff;box-shadow:0 2px 5px rgba(102,54,31,.22),inset 0 1px 2px white;font-size:23px}
+.app.page-module .module-copy>small{font-size:7px;padding:2px 7px;background:#e8a477;color:#fff}
+.app.page-module .module-copy h3{font-size:15px;margin:2px 0 2px;color:#543526}
+.app.page-module .module-copy p{font-size:8px;min-height:0;margin:0 0 3px;color:#896c59}
+.app.page-module .module-progress{height:0;display:none}
+.app.page-module .module-copy em{font-size:7px;margin-top:1px;color:#a35b35}
+.app.page-module .module-arrow{width:24px;height:24px;font-size:21px;background:linear-gradient(145deg,#e9a16e,#a94f23);box-shadow:0 2px 4px rgba(90,42,19,.25),inset 0 1px 0 #ffffff88}
+.app.page-module .module-card.pink .module-arrow{background:linear-gradient(145deg,#e9a4ad,#b65a70)}
+.app.page-module .module-card.gold .module-arrow{background:linear-gradient(145deg,#d8bd70,#98702c)}
+.app.page-module .saved-note{font-size:8px;margin:9px 0 30px;color:#875c40}
+@media(max-width:700px){
+ .app.page-module{padding-top:10px}
+ .app.page-module .step-banner{padding:12px 12px 10px}
+ .app.page-module .step-heading h2{font-size:17px}
+ .app.page-module .module-grid{gap:8px}
+ .app.page-module .module-card{min-height:76px;padding:8px 7px;gap:6px}
+ .app.page-module .module-icon{width:32px;height:32px;font-size:18px}
+ .app.page-module .module-copy h3{font-size:10px}
+ .app.page-module .module-copy p{font-size:6px;line-height:1.25}
+ .app.page-module .module-copy em{font-size:6px}
+ .app.page-module .module-arrow{width:18px;height:18px;font-size:16px}
+}
