@@ -209,3 +209,117 @@ html[data-theme="sakura"] .module-arrow{background:linear-gradient(135deg,#e58ab
 html[data-theme="sakura"] .bottom-nav button.selected{background:linear-gradient(145deg,#ffd6e8,#e98db7);color:#682f50;}
 @media(min-width:900px){.frame{max-width:720px}.brand-top{max-width:760px}.module-grid{gap:10px}.module-card{padding:12px 14px;min-height:78px}.module-copy h3{font-size:14px}.module-copy p{font-size:9px}.welcome{padding:25px 22px}.continue-grid{margin-top:14px;margin-bottom:20px}}
 @media(max-width:560px){.landscape-bg{height:24vh;min-height:120px}.module-card{min-height:76px}.app{padding-bottom:104px}}
+
+
+/* v1.5 — layout rebuilt to follow the supplied SakuraZen screen recording */
+.app{
+  min-height:100svh;
+  padding:18px 22px 112px;
+  overflow-x:hidden;
+  overflow-y:auto;
+  background:
+    radial-gradient(ellipse at 13% 17%,rgba(255,246,216,.98) 0%,rgba(255,246,216,0) 39%),
+    radial-gradient(ellipse at 83% 15%,rgba(255,197,145,.54) 0%,rgba(255,197,145,0) 42%),
+    linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 66%,var(--bg3) 100%);
+}
+.app:before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.12),transparent 43%,rgba(105,49,23,.08));
+}
+.app:after{display:none}
+.landscape-bg{
+  position:fixed;z-index:0;pointer-events:none;left:0;right:0;bottom:0;
+  height:36vh;min-height:230px;overflow:hidden;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 17%);
+  mask-image:linear-gradient(to bottom,transparent 0%,#000 17%);
+}
+.landscape-bg i{
+  position:absolute;display:block;left:-7%;width:114%;height:64%;bottom:13%;
+  border-radius:50% 50% 0 0/38% 38% 0 0;
+  background:linear-gradient(180deg,#d9a06b 0%,#c1814d 100%);
+  box-shadow:inset 0 8px 18px rgba(255,232,196,.22),0 -8px 30px rgba(113,67,37,.08);
+}
+.landscape-bg i:nth-child(1){left:-8%;bottom:18%;height:57%;transform:rotate(-2deg);background:linear-gradient(180deg,#e2b17b,#c58b59)}
+.landscape-bg i:nth-child(2){left:-12%;bottom:3%;height:54%;transform:rotate(2deg);background:linear-gradient(180deg,#c58a55,#a96738)}
+.landscape-bg i:nth-child(3){left:-4%;bottom:-17%;height:48%;transform:rotate(-1deg);background:linear-gradient(180deg,#a96536,#773d22)}
+html[data-theme="sakura"] .landscape-bg i:nth-child(1){background:linear-gradient(180deg,#efc1d0,#d995b3)}
+html[data-theme="sakura"] .landscape-bg i:nth-child(2){background:linear-gradient(180deg,#d995b5,#bd7098)}
+html[data-theme="sakura"] .landscape-bg i:nth-child(3){background:linear-gradient(180deg,#bd7098,#874b70)}
+.brand-top{position:relative;z-index:2;max-width:940px;margin:0 auto 18px}
+.frame{position:relative;z-index:2;width:min(100%,900px);max-width:900px;margin:0 auto}
+.welcome{
+  min-height:138px;padding:22px 24px 19px;border-radius:22px;
+  background:linear-gradient(115deg,rgba(255,250,243,.84),rgba(238,166,127,.68));
+  box-shadow:0 3px 0 rgba(255,255,255,.9),0 9px 0 rgba(153,83,43,.16),0 22px 40px rgba(91,47,24,.17),inset 0 1px 0 #fff;
+}
+.welcome h1{font-size:36px;margin:8px 0 3px}
+.welcome p{font-size:12px}
+.quick-tags span{font-size:9px;padding:5px 9px}
+.continue-grid{gap:13px;margin:14px 0 22px}
+.continue-card,.progress-card{padding:15px;border-radius:18px;min-height:120px}
+.continue-card>small{font-size:10px}
+.action-row{margin:11px 0}
+.action-row button{font-size:12px;padding:11px 9px;border-radius:13px}
+.start-row{font-size:11px;padding:11px 14px}
+.progress-card{gap:15px}
+.ring{width:65px;height:65px}
+.progress-lines p{font-size:9px;padding-bottom:7px}
+.section-title{margin-bottom:11px}
+.section-title>span{font-size:10px}
+.section-title small{font-size:10px}
+.module-grid{gap:12px}
+.module-card{
+  min-height:104px;padding:13px 15px;gap:13px;border-radius:18px;
+  background:linear-gradient(145deg,rgba(255,250,244,.94),rgba(235,173,139,.85));
+  box-shadow:0 2px 0 #fff,0 5px 0 rgba(133,69,35,.32),0 12px 20px rgba(84,43,24,.15),inset 0 1px #fff;
+}
+.module-icon{width:44px;height:44px;border-radius:14px;font-size:25px}
+.module-copy>small{font-size:8px;padding:3px 8px}
+.module-copy h3{font-size:16px;margin:4px 0 3px}
+.module-copy p{font-size:9px;min-height:22px;margin-bottom:8px}
+.module-progress{height:4px}
+.module-copy em{font-size:8px;margin-top:4px}
+.module-arrow{width:25px;height:25px;font-size:22px}
+.bottom-nav{z-index:8;bottom:13px;padding:6px;gap:4px;border-radius:19px}
+.bottom-nav button{width:84px;padding:8px 10px;font-size:9px}
+.bottom-nav svg{width:17px;height:17px}
+.step-banner{padding:18px 20px;margin-bottom:14px;border-radius:20px}
+.step-heading h2{font-size:22px}
+.step-heading p{font-size:10px}
+.step-dots button{width:22px;height:22px;font-size:9px}
+.progress-bars span{font-size:8px;padding:7px}
+.start-wide{font-size:11px;padding:12px}
+.theme-modal{z-index:45}
+.falling-leaves{z-index:3}
+.falling-leaves i{font-size:17px;opacity:.7;filter:drop-shadow(0 3px 3px rgba(90,45,25,.2))}
+html[data-theme="sakura"] .falling-leaves i:before{font-size:16px}
+.module-card:hover{transform:translateY(-5px) rotateX(1.2deg) scale(1.006)}
+.module-card:active{transform:translateY(2px) scale(.995)}
+@media(min-width:1200px){
+ .app{padding-top:20px}
+ .frame{width:min(100%,900px)}
+ .brand-top{max-width:940px}
+}
+@media(max-width:700px){
+ .app{padding:13px 12px 100px}
+ .brand-top{margin-bottom:12px}
+ .frame{width:100%}
+ .welcome{min-height:0;padding:18px 13px}
+ .welcome h1{font-size:29px}
+ .continue-grid{grid-template-columns:1fr;gap:8px;margin:10px 0 16px}
+ .continue-card,.progress-card{min-height:0;padding:11px}
+ .progress-card{min-height:78px}
+ .module-grid{gap:8px}
+ .module-card{min-height:82px;padding:9px 9px;gap:8px;border-radius:14px}
+ .module-icon{width:34px;height:34px;font-size:20px;border-radius:11px}
+ .module-copy h3{font-size:11px}
+ .module-copy p{font-size:7px;min-height:18px}
+ .module-copy em{font-size:6px}
+ .module-arrow{width:19px;height:19px;font-size:17px}
+ .landscape-bg{height:29vh;min-height:150px}
+ .bottom-nav button{width:70px}
+}
+@media(prefers-reduced-motion:reduce){
+ .falling-leaves i{animation:none!important}
+ .module-card,.bottom-nav button,.start-wide{transition:none!important}
+}
