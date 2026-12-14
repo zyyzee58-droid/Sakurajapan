@@ -1,4 +1,4 @@
-# Sakurajapan v1.2.0
+# Sakurajapan v1.3.0
 
 PWA pembelajaran bahasa Jepang berbasis React + Vite.
 
@@ -22,3 +22,10 @@ npm run build
 ```
 
 Deploy ke Vercel melalui repository GitHub seperti sebelumnya.
+
+## Pembaruan v1.3.0
+- Menambahkan efek suara klik bernuansa kristal yang dibuat secara lokal menggunakan Web Audio API.
+- Menambahkan kontrol aktif/nonaktif dan volume efek suara; preferensi tersimpan pada perangkat.
+- Memperhalus kedalaman kartu, ikon, navigasi, respons hover, dan suasana 3D.
+- Menghormati preferensi reduced-motion sistem.
+- Tidak memakai file audio eksternal sehingga ukuran aplikasi tetap ringan.
