@@ -328,7 +328,7 @@ const kanaRomaji={
 };
 function KanaDatabase({onBack}){
  const [script,setScript]=useState('hiragana'),[filter,setFilter]=useState('all'),[query,setQuery]=useState(''),[selected,setSelected]=useState(null);
- const [learned,setLearned]=useState(()=>JSON.parse(localStorage.getItem('sj-kana-learned')||'[]'));
+ const [learned,setLearned]=useState(()=>{try{const value=JSON.parse(localStorage.getItem('sj-kana-learned')||'[]');return Array.isArray(value)?value:[]}catch{return []}});
  const rows=kanaRows[script],labels={gojuon:'Gojūon (huruf dasar)',dakuten:'Dakuon & Handakuon',yoon:'Yōon (huruf gabungan)'};
  const count=104, learnedCount=learned.filter(x=>x.startsWith(script+':')).length;
  const romaji=(ch)=>{const base=[...ch].map(c=>{const n=c.codePointAt(0);return n>=0x30a1&&n<=0x30f6?String.fromCodePoint(n-0x60):c}).join('');return kanaRomaji[base]||''};
