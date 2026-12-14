@@ -47,3 +47,11 @@ JSX telah diperiksa dengan transpiler TypeScript tanpa diagnostic sintaks. Build
 - Kana database contains 104 entries per script: 46 gojūon, 25 dakuon/handakuon, and 33 yōon.
 - Hiragana and Katakana are presented in separate tabs with category filters, search, pronunciation via browser Japanese speech synthesis, and local learned-state tracking.
 - Note: a production build could not be run in this environment because package registry access timed out. Run `npm install` and `npm run build` locally before deployment.
+
+
+## Kana stroke-order animation attribution
+
+Kana stroke-order SVG animations are loaded from the open-source
+[AnimCJK project](https://github.com/parsimonhi/animCJK), directory `svgsJaKana`.
+The upstream project provides Japanese Kana SVGs with stroke-by-stroke animation.
+Please retain the upstream license and attribution when redistributing this app.
