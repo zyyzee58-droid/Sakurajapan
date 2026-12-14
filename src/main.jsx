@@ -87,7 +87,10 @@ function App(){
   <main className="frame">
    {page==='home'&&<><section className="welcome glass"><div className="tiny-label">✿ BELAJAR MANDIRI</div><h1>Sakurajapan</h1><p>Belajar bahasa Jepang, selangkah demi selangkah.</p><div className="quick-tags">{['Hiragana','Kotoba','Bunpou','Kanji','Kaiwa','Ulangan','JFT-Basic'].map(x=><span key={x}>✿ {x}</span>)}</div></section>
     <section className="continue-grid"><div className="continue-card glass"><small>Lanjutkan belajar · Bab 1</small><div className="action-row"><button onClick={()=>openModule('kana')}><BookOpen/> Belajar</button><button onClick={startQuiz}><PenLine/> Kuis</button></div><button className="start-row" onClick={()=>openModule('kana')}>Mulai belajar <ChevronRight/></button></div><div className="progress-card glass"><div className="ring" style={{'--pct':`${progress}%`}}><b>{progress}%</b></div><div className="progress-lines"><p>Kata dihafal <b>{done.length} / {total}</b></p><p>Bab selesai <b>{done.length} / {total}</b></p><p>Bab tersedia <b>{total}</b></p></div></div></section>
-    <section className="home-next glass"><span>日本語への道</span><h2>Siap melanjutkan perjalananmu?</h2><p>Sepuluh langkah belajar, dari mengenal huruf hingga persiapan bekerja di Jepang.</p><button className="start-wide" onClick={()=>setPage('chapters')}>Lihat 10 langkah belajar <ChevronRight/></button></section>
+    <section className="home-learning">
+     <div className="section-title"><span>PILIH PEMBELAJARAN</span><small>10 langkah belajar</small></div>
+     <div className="module-grid">{modules.map(m=><ModuleCard key={m.id} m={m} done={done.filter(x=>x.startsWith(m.id+'-')).length} onClick={()=>openModule(m.id)}/>)}</div>
+    </section>
    </>}
    {page==='chapters'&&<ChapterPage modules={modules} done={done} studyContent={studyContent} onOpen={openModule} progress={progress}/> }
    {page==='module'&&<ModuleDetail active={current} done={done} progress={progress} onBack={()=>setPage('chapters')} onLesson={()=>{setActivityName('Jalur Belajar');setPage('activity')}} onQuiz={startQuiz} onWriting={()=>setPage('writing')} onArrange={()=>setPage('arrange')} onActivity={name=>{setActivityName(name);setPage('activity')}} onProgress={()=>setPage('progress')} onNotice={setNotice} />}
