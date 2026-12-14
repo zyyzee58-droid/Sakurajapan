@@ -29,3 +29,9 @@ Deploy ke Vercel melalui repository GitHub seperti sebelumnya.
 - Memperhalus kedalaman kartu, ikon, navigasi, respons hover, dan suasana 3D.
 - Menghormati preferensi reduced-motion sistem.
 - Tidak memakai file audio eksternal sehingga ukuran aplikasi tetap ringan.
+
+## Pembaruan v1.4.0
+- Latar lanskap berlapis dengan kedalaman visual untuk nuansa 3D.
+- Tema Sakura menampilkan kelopak bunga, tema Musim Gugur menampilkan daun.
+- Kartu modul, navigasi, dan panel dibuat lebih dimensional dan responsif.
+- Mempertahankan efek suara klik dan kontrol volume dari v1.3.
