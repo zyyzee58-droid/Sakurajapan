@@ -50,3 +50,13 @@ Deploy ke Vercel melalui repository GitHub seperti sebelumnya.
 - Halaman Bab disusun ulang mengikuti referensi visual: banner “10 Langkah ke Jepang”, indikator 10 langkah, ringkasan progres Kotoba/Bunpou/Kanji, dan grid modul dua kolom.
 - Header merek disembunyikan pada halaman Bab agar komposisi lebih dekat dengan referensi.
 - Kartu modul diperbesar dan diberi kedalaman bayangan serta aksen warna.
+
+
+## v1.7 — Detail halaman setiap materi
+
+- Setiap kategori (Hiragana & Katakana, Kotoba, Bunpou, Kanji, Kaiwa, Ulangan, JFT-Basic, SSW, Mensetsu Job, dan Persiapan ke Jepang) memiliki halaman detail dengan susunan konsisten: hero, statistik, tombol mulai belajar, progres, kartu Belajar, kartu Latihan & Game, progres/sertifikat, dan petunjuk.
+- Warna panel, aksen, progres, dan tombol mengikuti tema Sakura atau Musim Gugur yang dipilih pengguna.
+- Kartu yang tersedia mengarahkan ke pelajaran, kuis, latihan menulis, susun kalimat, atau memberi pemberitahuan untuk materi yang belum tersedia.
+- Pengaturan tema dan progres tetap disimpan secara lokal pada perangkat.
+
+Build belum diverifikasi di lingkungan ini karena proses instalasi dependensi mengalami timeout. Jalankan `npm install` lalu `npm run build` sebelum deploy.
