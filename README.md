@@ -32,3 +32,10 @@ JSX telah diperiksa dengan transpiler TypeScript tanpa diagnostic sintaks. Build
 - Mendukung sentuhan jari pada ponsel/tablet dan mouse pada desktop.
 - Menyediakan panduan karakter samar, garis bantu, hapus/ulangi, pergantian karakter, dan audio pengucapan.
 - Pemeriksaan otomatis bentuk tulisan belum tersedia; aplikasi tidak mengklaim dapat menilai akurasi goresan.
+
+
+## v2.3.0 — Database Hiragana & Katakana
+- Menambahkan database huruf dengan tab Hiragana dan Katakana.
+- Kategori Gojūon (46), Dakuon & Handakuon (25), dan Yōon (33) untuk masing-masing sistem tulisan.
+- Pencarian berdasarkan kana atau romaji, filter kategori, detail karakter, dan pelafalan melalui Japanese speech synthesis browser.
+- Progres hafalan tersimpan lokal di perangkat.
