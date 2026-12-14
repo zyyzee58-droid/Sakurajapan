@@ -44,3 +44,9 @@ Deploy ke Vercel melalui repository GitHub seperti sebelumnya.
 - Tema Sakura dan Musim Gugur memakai warna lanskap yang berbeda.
 - Navigasi bawah dan panel langkah diperbesar agar lebih dekat dengan komposisi referensi.
 - Efek suara klik dan pengaturan suara dari versi sebelumnya dipertahankan.
+
+
+## v1.6.0 – Tampilan Bab
+- Halaman Bab disusun ulang mengikuti referensi visual: banner “10 Langkah ke Jepang”, indikator 10 langkah, ringkasan progres Kotoba/Bunpou/Kanji, dan grid modul dua kolom.
+- Header merek disembunyikan pada halaman Bab agar komposisi lebih dekat dengan referensi.
+- Kartu modul diperbesar dan diberi kedalaman bayangan serta aksen warna.
