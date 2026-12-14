@@ -416,7 +416,7 @@ html[data-theme="sakura"] .audio-practice button:active{box-shadow:0 1px 0 #b66f
 html[data-theme="sakura"] .speech-feedback{background:#faeaf1;border-color:#e6bfd0;color:#70445a}
 
 /* Dedicated chapter index: separate route, no global bottom navigation */
-.app.page-chapters{padding-top:18px;padding-bottom:34px}
+.app.page-chapters{padding-top:18px;padding-bottom:104px}
 .app.page-chapters .brand-top{display:none}
 .app.page-chapters .frame{width:min(100%,910px);max-width:910px}
 .chapter-page{width:100%;margin:0 auto 28px}
@@ -462,7 +462,7 @@ html[data-theme="sakura"] .chapter-grid .module-copy>small{background:#d77fa7}
 html[data-theme="sakura"] .chapter-grid .module-arrow{background:linear-gradient(145deg,#e88fba,#ad4e83)}
 html[data-theme="sakura"] .chapter-grid .module-card.pink .module-arrow{background:linear-gradient(145deg,#f0a6c7,#b94f89)}
 @media(max-width:700px){
- .app.page-chapters{padding:10px 11px 28px}
+ .app.page-chapters{padding:10px 11px 104px}
  .chapter-journey{padding:12px 12px 10px;border-radius:17px}
  .chapter-heading h1{font-size:18px}
  .chapter-grid{gap:8px}
