@@ -35,3 +35,12 @@ Deploy ke Vercel melalui repository GitHub seperti sebelumnya.
 - Tema Sakura menampilkan kelopak bunga, tema Musim Gugur menampilkan daun.
 - Kartu modul, navigasi, dan panel dibuat lebih dimensional dan responsif.
 - Mempertahankan efek suara klik dan kontrol volume dari v1.3.
+
+
+## v1.5.0 — Penyesuaian berdasarkan video referensi
+- Tata letak desktop diperlebar menjadi sekitar 900 px agar panel dan kartu memiliki proporsi seperti rekaman.
+- Kartu pembelajaran diperbesar dengan hierarki tipografi, ikon, jarak, dan kedalaman yang lebih jelas.
+- Lanskap pegunungan berlapis kini membentang di bagian bawah layar dengan langit gradien penuh.
+- Tema Sakura dan Musim Gugur memakai warna lanskap yang berbeda.
+- Navigasi bawah dan panel langkah diperbesar agar lebih dekat dengan komposisi referensi.
+- Efek suara klik dan pengaturan suara dari versi sebelumnya dipertahankan.
