@@ -82,7 +82,7 @@ function App(){
  const next=()=>{if(quizIndex===questions.length-1)setFinished(true);else{setQuizIndex(i=>i+1);setChosen('')}}
  const current=modules.find(m=>m.id===active)
  return <div className={`app ${quality==='low'?'low-motion':''}`}>
-  <div className="falling-leaves" aria-hidden="true">{Array.from({length:quality==='low'?0:16},(_,i)=><i key={i} style={{'--i':i}}>🍁</i>)}</div>
+  <div className="falling-leaves" aria-hidden="true">{Array.from({length:quality==='low'?0:24},(_,i)=><i key={i} style={{'--i':i}}>🍁</i>)}</div><div className="landscape-bg" aria-hidden="true"><i/><i/><i/></div>
   <header className="brand-top"><div className="mini-brand"><span>桜</span><b>Sakurajapan</b><small>日本語 · Belajar bahasa Jepang</small></div><div className="top-actions"><button className="top-sound" aria-label="Pengaturan suara" onClick={()=>setShowTheme(true)}>{soundEnabled?"♫":"♪"} Suara</button><button className="top-theme" onClick={()=>setShowTheme(true)}>✿ Tema</button></div></header>
   <main className="frame">
    {page==='home'&&<><section className="welcome glass"><div className="tiny-label">✿ BELAJAR MANDIRI</div><h1>Sakurajapan</h1><p>Belajar bahasa Jepang, selangkah demi selangkah.</p><div className="quick-tags">{['Hiragana','Kotoba','Bunpou','Kanji','Kaiwa','Ulangan','JFT-Basic'].map(x=><span key={x}>✿ {x}</span>)}</div></section>
